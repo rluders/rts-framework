@@ -216,4 +216,7 @@ xcuserdata/
 /*.gcno
 **/xcshareddata/WorkspaceSettings.xcsettings
 
+# Trail local Claude settings
+/.claude/settings.local.json
+
 # End of https://www.toptal.com/developers/gitignore/api/vim,emacs,linux,macos,xcode,windows,visualstudiocode,godot
