@@ -19,9 +19,9 @@ review and CI until a human merges it. Amaru Light is an agentic workflow, not a
    lines, excluding generated files. If a task grows past that, it is split before work starts.
 3. **One behavior.** A PR adds or changes exactly one observable behavior, plus its tests.
 4. **Green after every merge.** Once the test runner exists (M0-04), the pinned editor imports the
-   project, `dotnet build` succeeds, tests pass, and the existing 3D demo boots headless. Once M0-09
-   lands, the 2D demo boots headless as well. Before M0-04, the equivalent build and headless-import
-   checks must pass.
+   project, `dotnet build` succeeds, tests pass, and the existing 3D demo boots headless. Require the
+   2D demo to boot headless once M0-09 creates it, starting with that change. Before M0-04, the
+   equivalent build and headless-import checks must pass.
 5. **Tests travel with the change.** Bug fixes ship a regression test. Tier migrations ship an
    equivalence test and a before/after benchmark.
 6. **Deprecate, do not delete.** Public APIs get a shim until the replacement passes tests, so the
@@ -125,19 +125,23 @@ its task IDs, scope, dependencies, and acceptance criteria.
 
 ## 8. Global sequencing
 
-```text
-M0 -> M0.5 -> M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7
-```
+1. Complete M0, the M0.5 baseline, and the M1 contracts.
+2. Build the C# navigation and movement backends (M2 and M3), then the C# simulation (M4).
+   M4-08 and M4-09 record the simulation measurements before native work begins.
+3. Start the native scaffold (M2-08), then the scheduled ports (M2-09, M2-10, M3-04, M3-05)
+   and the native crowd check (M3-09). M5 and M6 reuse the earlier contracts and simulation;
+   M7 completes the editor and release work. Task IDs retain their feature grouping.
 
 M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart the core work.
 
 - Critical path: M0-01, M0-02, M0-03, M1-01, M1-02, M1-03, M2-01, M2-03, M2-08, then the native
   ports (M2-09, M2-10, M3-04, M3-05, M5-02).
-- Parallel tracks: docs, demos, and editor work can run alongside the core track.
+- Parallel tracks: docs, demos, and editor work can run alongside the core track once prerequisites
+  exist.
 - Known heavy kernels migrate to C++ regardless of whether the C# interim meets the budget
-  (ADR-026). The C# version is a data-model and API validation step, not the final tier.
+  (ADR-026). The C# version is an API and data-model validation step, not the final tier.
 - Never start a native port before its C# interim exists. Equivalence tests may be added in the same
-  PR as the port, but they must pass before that PR merges (ADR-026).
+  PR as the port, but they must pass before that PR merges.
 
 ## 9. Verification notes for M0-01
 

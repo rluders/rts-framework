@@ -75,16 +75,17 @@ struct FlowFieldKey {
     uint32_t navigation_profile_id;
     uint32_t movement_layer_id;
     uint32_t map_revision;
-    // Every chunk that contributed to the integration field, not only the goal chunk.
-    // Store the dependency set directly, or a stable fingerprint of sorted (chunk_id, revision) pairs.
+````md
+    std::vector<ChunkDependency> chunks; // sorted (chunk_id, revision) pairs
+    // Stable fingerprint of sorted (chunk_id, revision) pairs, covering every contributing chunk.
     uint64_t dependency_fingerprint;
 };
 ```
 
-`dependency_fingerprint` covers every chunk the field reads, so an edit to any contributing chunk
-invalidates the field. A single `chunk_revision` is insufficient because a flow field can span
-multiple chunks. `map_revision` changes only for global events such as a new map or a layout-wide
-rebuild.
+M2-07 includes the identity and revision of every contributing chunk. A changed dependency
+invalidates the field locally; `dependency_fingerprint` provides a stable cache key, while
+`map_revision` changes only for global events such as a new map or a layout-wide rebuild.
+````
 
 ## Navigation levels
 

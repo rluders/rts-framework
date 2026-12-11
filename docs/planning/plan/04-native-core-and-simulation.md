@@ -45,7 +45,7 @@ Light tier, kept in GDScript:
 - high-level API;
 - scene/editor integration.
 
-The `SimulationWorld` tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it. The final tier of every other system is decided by profiling (ADR-026), not by intuition.
+The `SimulationWorld` tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it. For systems outside the required C++ list, profiling against the approved budgets determines the final tier (ADR-026).
 
 ## Data-oriented simulation
 

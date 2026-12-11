@@ -33,4 +33,4 @@ Target repository: https://github.com/rluders/rts-framework
 
 The goal is to evolve the project into a generic RTS framework for the Godot community, using a three-tier C++ / C# / GDScript architecture on Godot 4.8 .NET. The framework targets desktop (Windows, Linux, macOS) and consoles only; browser and mobile are out of scope. 2D and 3D are supported from day 0, and experimental simulations with thousands of units are the scale target. The 5,000–10,000+ unit target must be validated through representative benchmarks; it is not a performance guarantee.
 
-Milestones are defined by deliverables, tests, and acceptance criteria, not by calendar estimates. Performance budgets in `plan/10` decide when code moves between GDScript, C#, and C++; known heavy systems remain C++ targets, and a cheaper tier may stay when it meets its budget.
+Milestones are defined by deliverables, tests, and acceptance criteria, not by calendar estimates. The heavy kernels listed in ADR-026 are required C++ targets. For other systems, promote after an attributable budget miss and allow a cheaper tier when it meets the budgets in `plan/10`.

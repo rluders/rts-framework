@@ -24,7 +24,7 @@ implementations arrive in M2 and M4.
 | M1-08 | Move selection to `EntityId` and emit selection events | GDScript | M | M1-02, M1-04, M1-07 |
 | M1-09 | Add the command queue, command resource, and validator seam | GDScript | M | M1-04, M1-08 |
 | M1-10 | Add 2D camera and 2D/3D selection integration | GDScript | M | M0-10, M1-08 |
-| M1-11 | Retire the empty `Signals` autoload and `call_group` dispatch | GDScript | M | M1-04, M1-08, M1-09 |
+| M1-11 | Retire the empty `Signals` autoload and legacy selection groups | GDScript | M | M1-04, M1-08, M1-09 |
 
 Ordering: M1-01 → M1-02 → M1-03 is the identity spine. M1-04 and M1-05 form the event/module spine
 in parallel. M1-06 → M1-07 must precede M1-08. M1-09 follows M1-08. M1-11 is last.
@@ -421,18 +421,19 @@ ordered queue instead of a direct group call.
   position, payload, and issuer metadata. A selection-wide order captures every selected ID; an
   order with no recipients is invalid.
 - Add a per-team `CommandQueue` with enqueue, peek, drain-valid, and clear; preserve order.
-- Add a validator contract with built-in checks: team ownership, recipients exist and are owned by
-  the issuing team, target exists and is alive, target kind is valid for the command, and the target
-  is within map bounds.
+- Add a validator contract with built-in checks: team ownership, recipients exist and are alive and
+  owned by the issuing team, target exists and is alive, target kind is valid for the command, and
+  the target is within map bounds.
 - Change `CommandManager` to build commands and enqueue them; validate before dispatch.
 - Replace the every-frame hover raycast with an event-driven or throttled target update.
-- Keep the existing `call_group` execution path behind the queue, so demo behavior is unchanged.
+- At dispatch, resolve the recorded recipient IDs through the registry and invoke the existing unit
+  handler only for those recipients that still pass validation.
 - Emit `OrderIssued` for accepted commands and `OrderFailed` with a reason for rejected ones.
 - Add tests for ordering, validation reasons, and idle raycast suppression.
 
 **Out of scope**
 - Executing commands in C# (M4).
-- Replacing the group dispatch (M1-11).
+- Removing the legacy selection groups (M1-11).
 - New command types beyond the ones the demo uses.
 
 **Part / tier:** command; GDScript light tier, with the contract shaped for a C# executor later.
@@ -447,8 +448,8 @@ produces an `OrderFailed` event instead of a silent no-op.
 
 **Acceptance / tests**
 - [ ] Commands execute in enqueue order.
-- [ ] Dispatch delivers each order only to its recipient IDs; two slot orders do not fan out to the
-      whole selection.
+- [ ] Dispatch delivers each order only to its recipient IDs; a single-recipient order does not fan
+      out, and a selection-wide order reaches captured IDs even if selection changes before dispatch.
 - [ ] An invalid command is rejected with a specific reason and never dispatched.
 - [ ] No raycast occurs while the mouse is still.
 - [ ] A full queue is reported, not silently dropped.
@@ -511,7 +512,7 @@ margin so a tiny test window still works.
 
 ---
 
-## M1-11 — Retire the empty `Signals` autoload and `call_group` dispatch
+## M1-11 — Retire the empty `Signals` autoload and legacy selection groups
 
 **Goal:** cross-module wiring goes through channels and IDs; the placeholder autoload and group-name
 dispatch are gone.

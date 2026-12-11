@@ -23,8 +23,8 @@ where a shim is cheap.
 | M6-06 | Add minimal squads and abilities | C# | M | M6-02, M6-04, M3-07 |
 | M6-07 | Build the base-builder and squad-skirmish demo in 2D and 3D | mixed | M | M6-01 to M6-06 |
 
-Ordering: M6-01 → M6-02 → M6-03. M6-04 → M6-05 after M4-01. M6-06 follows M6-02, M6-04, and
-M3-07. M6-07 is last.
+Ordering: M6-01 → M6-02 → M6-03. M6-05 follows M6-04 and uses the tick from M4-01.
+M6-06 follows M6-02, M6-04, and M3-07. M6-07 is last.
 
 ---
 
@@ -157,9 +157,8 @@ model.
 
 **Touchpoints:** `addons/rts_framework/features/combat/projectile*.gd`,
 `addons/rts_framework/features/combat/projectile*.tscn`,
-`addons/rts_framework/features/combat/presentation/2d/`,
-`addons/rts_framework/features/combat/presentation/3d/`,
-`addons/rts_framework/dotnet/Combat/`, `tests/`, `demo/`, `docs/`.
+`addons/rts_framework/dotnet/Combat/`, `addons/rts_framework/features/combat/presentation/2d/`,
+`addons/rts_framework/features/combat/presentation/3d/`, `tests/`, `demo/`, `docs/`.
 
 **Acceptance / tests**
 - [ ] A travelling projectile applies damage only on hit.

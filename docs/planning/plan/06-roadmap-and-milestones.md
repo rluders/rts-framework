@@ -22,12 +22,12 @@ Milestones are defined by deliverables, tests, and acceptance criteria, not cale
 Acceptance: the project opens on 4.8 .NET, CI runs GDScript and C# tests, the existing demo still works, a module can be declared and validated, and the 2D and 3D demos run from the same framework code. Inspector wiring is completed later (execution M1-05 and M7-01).
 
 ## M0.5 — Baseline and budgets
-- A stress scene with the current 3D units (`NavigationAgent3D`) and a benchmark-only 2D equivalent
-  (`NavigationAgent2D`) at 100, 500, 1k, and 2k.
+- Separate workloads at 100, 500, 1k, and 2k: legacy 3D units with `NavigationAgent3D` and synthetic
+  2D benchmark units with `NavigationAgent2D` and workload-only movement.
 - Timings measured separately for navigation, vision, selection, physics, animation, rendering, memory, and managed allocations.
 - p50/p95/p99 for frame time and simulation tick.
 - A reference unit workload, reference hardware, and reference OS/driver recorded.
-- Confirm or revise the performance budgets in `10-performance-budgets.md`.
+- Confirm or revise the performance budgets and freeze the attribution rule in `10-performance-budgets.md`.
 
 Acceptance: a reproducible report exists and the approved metric values are recorded. Every later milestone is compared against it.
 
@@ -47,7 +47,8 @@ Acceptance: individual units and groups cross obstacles and terrain costs in rep
 - 2D and 3D presentation adapters and debug overlays for steering and formations.
 - Profiling that confirms or changes the provisional tier choices (ADR-026).
 
-Acceptance: groups move robustly through choke points at 1k units in 2D and 3D, within the approved budgets.
+Acceptance: groups move robustly through choke points in 2D and 3D with the initial C# backend.
+The 1k native crowd check follows the roadmap M4 ports (execution M3-09).
 
 ## M3 — Simulation world
 *Was M4; it follows navigation and movement. Each of those milestones ports its known heavy kernels
@@ -56,8 +57,9 @@ separate native phase.*
 - `SimulationWorld` in C#: `EntityId` storage, fixed tick, staged pipeline, double-buffered snapshots (ADR-008, ADR-019).
 - Batch commands, with selection, commands, vision, and the minimap reading from IDs.
 - 2D and 3D presentation adapters (MultiMesh for both) (ADR-014).
-- Vision computed on the grid.
-- The tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it.
+- Define the integration point for grid vision; the vision backend lands in execution M5.
+- Measure the C# tick and storage (execution M4-08) and report the C# demo results (M4-09) before
+  starting the native scaffold and ports. Use the budget results to schedule any tick or storage port.
 
 Acceptance: 2k and 5k units in 2D and 3D demos, with a report against the reference hardware and the approved budgets.
 

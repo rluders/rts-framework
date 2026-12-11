@@ -80,9 +80,9 @@ may offer to create one; decline here.
 **Goal:** a minimal C# assembly builds with the pinned .NET SDK and is callable from GDScript.
 
 **In scope**
-- Add one root C# project using the `Godot.NET.Sdk` version recorded in ADR-015 (4.8.0 unless M0-01
-  amended it), with the target framework required by that SDK (verify against the SDK documentation;
-  do not guess).
+- Add one root C# project using the exact `Godot.NET.Sdk` version selected in M0-01 and recorded in
+  ADR-015, with the target framework required by that SDK
+  (verify against the SDK documentation; do not guess).
 - Align the project file name and `project/assembly_name`; prefer `RTSFramework` without a space.
 - Add one `[GlobalClass]` C# node (for example `FrameworkInteropProbe`) with one pure method that
   returns a deterministic value.

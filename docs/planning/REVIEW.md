@@ -63,7 +63,7 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 | Target structure conflicts with the repo | ADR-024 extends `features/<module>/`; 02 now uses the ADR-024 tree. |
 | 2D vs 3D is listed as open | ADR-014: 2D and 3D from day 0. |
 | M5 reads like new work | M5 now explicitly adapts existing systems and adds squads/abilities. |
-| Roadmap order is reversed | Baseline, then contracts, navigation, movement, and simulation; known heavy kernels migrate within the milestone that introduces them, after the C# interim and equivalence tests, instead of waiting for a separate native phase. |
+| Roadmap order is reversed | Baseline, then C# navigation and movement, then measurement of the C# simulation (execution M4-08 and M4-09). The native scaffold and ports follow, including the flow-field port (M2-10). ADR-026 designates the required C++ kernels; measured budget misses determine additional ports. |
 | Prompt forbids commits while producing files | The audit phase still forbids commits; reports now go to `docs/planning/reports/`. |
 | Units without Nodes have no interface | ADR-016: `EntityId` and spatial queries for selection, commands, vision, and minimap. |
 | No baseline for the current navigation backend | M0.5 baseline with explicit budgets in plan/10. |

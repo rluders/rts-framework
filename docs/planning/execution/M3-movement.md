@@ -24,7 +24,8 @@ movement may not assume `NavigationAgent2D` or `NavigationAgent3D`.
 | M3-08 | Remove the duplicate movement path | GDScript + C# | M | M3-02 |
 | M3-09 | Add the 1,000-unit crowd stress demo for 2D and 3D | mixed | M | M3-05, M3-07, M3-08, M0.5 |
 
-Ordering: M3-01 → M3-02. M3-03 → M3-04 → M3-05 runs in parallel with the formation track.
+Ordering: M3-01 → M3-02 feeds the initial M4 simulation. M3-03 provides its C# spatial index.
+After M4-08 and M4-09, M2-08 unlocks M3-04, and M3-05 follows M3-04 and M2-10.
 M3-06 → M3-07 needs M3-02 for movement and M1-09 for orders. M3-08 follows M3-02. M3-09 is last.
 
 ---
@@ -98,7 +99,7 @@ do not rely on hash-map order.
   movement finished once, recover from a stuck state.
 
 **Out of scope**
-- Removing the legacy agent code (M3-08).
+- Removing the legacy agent code (follow-up after M3-09 passes).
 - Formation offsets (M3-07).
 - Native steering selection (M3-09).
 - Animation.
@@ -350,7 +351,7 @@ wedge around the clicked point.
 - [ ] Assignment order is deterministic for the same input set.
 - [ ] The formation rotates with the requested facing.
 - [ ] Dead or stale IDs are skipped with a warning.
-- [ ] Orders go through the command queue and can be rejected by validation.
+- [ ] The queue validates each order and dispatches each slot target only to its assigned entity.
 - [ ] 2D and 3D produce the same relative layout.
 
 **Depends on:** M3-06, M3-02, M1-09.

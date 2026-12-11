@@ -4,7 +4,8 @@ Acceptable performance is defined here, not inferred. The values are provisional
 
 ## Reference workload
 
-- Reference unit: move, separation, simple targeting, no skeletal animation. M0.5 records the exact workload.
+- Target reference unit: move, separation, simple targeting, no skeletal animation. M0.5 records
+  separate legacy 3D and synthetic 2D workloads and reports which systems each exercises.
 - Scales: 100, 500, 1,000, 2,000, 5,000, and 10,000 units.
 - Reference hardware, OS, driver, and Godot build: recorded at M0.5.
 - Targets: desktop (Windows, Linux, macOS) and consoles. No browser or mobile.
@@ -70,14 +71,16 @@ below; a stage's per-system budget is its frozen share of the same aggregate p95
 - Publish the report with the milestone. Later milestones compare against the same scene and workload.
 - Do not mix rendering cost with simulation cost.
 
-## Tier promotion
+## Tier promotion and demotion
 
-- For systems that are not known heavy kernels, a system moves to a more expensive tier when it
-  misses its budget and profiling shows it dominates the tick. A known heavy system does not need a
-  budget miss to justify its C++ target; the interim tier exists only to validate the model and API.
-- A system that is not a known heavy kernel may stay in or move to C# when the C# implementation
-  meets its budget, even if native code is faster; a cheaper tier that meets the budget is accepted.
+- The table sets aggregate limits and M0.5-03 freezes these limits and the attribution rule for the
+  desktop reference workloads.
+- A known heavy system in ADR-026 is a required C++ target; benchmark its port against the interim.
+- For systems outside the required C++ list, promote only when profiling attributes a measured
+  aggregate budget miss to that system.
+- A cheaper tier may replace a more expensive one for those systems when all applicable aggregate
+  budgets still pass, even if C# or GDScript runs slower.
+- Attribute a miss to a system only when repeated runs at the same scale, hardware, seed, and inputs
+  show a cost delta beyond run-to-run variation. Record aggregate and per-system deltas; never add
+  isolated percentiles together.
 - Every migration needs an equivalence test and a before/after benchmark.
-- Known heavy systems (grid/navigation, pathfinding, flow fields, spatial hash, steering/crowd, batch movement, grid vision) are C++ targets regardless of any interim implementation.
-- The C# or GDScript version of a known heavy system validates the data model and API; it is not a
-  candidate for demotion to a cheaper final tier.

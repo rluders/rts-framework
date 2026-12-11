@@ -3,26 +3,28 @@
 Goal: a fixed-tick simulation owns state and commands, emits batched snapshots, and drives 2D and 3D
 presentation, including MultiMesh crowds.
 
-Exit criteria: a 5,000-unit demo runs from snapshots in 2D and 3D within the approved budgets;
-selection and commands read and write through IDs; the simulation never reads the SceneTree; the tick
-tier decision is measured and recorded.
+Exit criteria: the 5,000-unit demo runs from snapshots in 2D and 3D and reports against the
+approved budgets; selection and commands use IDs; the simulation never reads the SceneTree; the
+tick tier decision is measured and recorded. The approved budgets remain the target for the
+post-port run of the same demo.
 
 This milestone is where the Node-based demo and the data-oriented world coexist. The Node entities
 remain for special units and buildings; large homogeneous populations live in the simulation.
+Measure the C# world in M4-08 and M4-09 before the native scaffold and ports start.
 
 ## Task map
 
 | ID | Task (GitHub issue title) | Tier | Size | Depends on |
 |---|---|---|---|---|
-| M4-01 | Add the `SimulationWorld` facade with a fixed tick | C# | M | M1-01, M1-09, M3-01 |
+| M4-01 | Add the `SimulationWorld` facade with a fixed tick | C# | M | M1-01, M1-09, M3-02, M2-07 |
 | M4-02 | Add SoA entity storage and the ID allocator | C# | M | M4-01, M1-02 |
-| M4-03 | Add the double-buffered `SnapshotBuffer` with dirty IDs | C# + C++ | M | M4-02 |
+| M4-03 | Add the double-buffered `SnapshotBuffer` with dirty IDs | C# | M | M4-02 |
 | M4-04 | Add presentation adapters by `EntityId` | GDScript | M | M4-03, M1-03 |
 | M4-05 | Add the MultiMesh presentation backend for 2D and 3D | GDScript + C# | M | M4-04 |
 | M4-06 | Move selection and commands onto snapshots and the spatial index | mixed | M | M4-04, M1-08, M1-09, M3-03 |
 | M4-07 | Add determinism-friendly rules and replay tests | C# | M | M4-01, M4-02 |
 | M4-08 | Decide the tick tier from measurement, and record it | C# / docs | S | M4-03, M4-05, M0.5 |
-| M4-09 | Add the 5,000-unit demo and performance report for 2D and 3D | mixed | M | M4-05, M4-06, M4-07 |
+| M4-09 | Add the 5,000-unit demo and performance report for 2D and 3D | mixed | M | M4-05, M4-06, M4-07, M4-08 |
 
 Ordering: M4-01 → M4-02 → M4-03 → M4-04 → M4-05. M4-06 follows M4-04. M4-07 can run after M4-02.
 M4-08 after M4-03 and M4-05. M4-09 last.
@@ -40,7 +42,8 @@ snapshot, without touching the SceneTree.
 - Implement a fixed 30 Hz accumulator outside the world, in a Node driver, so the world only sees
   fixed `dt`.
 - Define a staged pipeline: commands, navigation intent, steering, movement integration, and
-  post-step bookkeeping. Combat and vision plug in later.
+  post-step bookkeeping. Use the C# navigation and movement backends for the initial simulation.
+  Combat and vision plug in later.
 - Cap catch-up steps per frame and document the spiral-of-death guard.
 - Add a GDScript facade that submits packed arrays and reads a snapshot handle.
 - Add tests: create N units, step, inspect positions; submit a batch and observe one tick of latency at
@@ -70,7 +73,7 @@ positions without a scene.
 - [ ] A headless test can run 1,000 steps without leaking.
 - [ ] Step time is measurable per stage.
 
-**Depends on:** M1-01, M1-09, M3-01.
+**Depends on:** M1-01, M1-09, M3-02, M2-07.
 
 **Size:** M.
 
@@ -139,14 +142,14 @@ changed entities are reported.
 - Emit `SimulationTicked` and `SnapshotReady` once per tick (E-09), never per entity.
 - Add tests for buffer swap, consistency during a simulated read, dirty-ID correctness, and despawn
   reporting.
-- Add a memory and copy-cost benchmark.
+- Add a simulation-only benchmark that reports tick time, memory, and snapshot copy cost.
 
 **Out of scope**
 - Presentation adapters (M4-04).
 - Network serialization.
 - Compressed snapshots.
 
-**Part / tier:** simulation; C# medium tier with a C++ option if the copy shows up in the budget.
+**Part / tier:** simulation; C# medium tier with any native follow-up decided in M4-08.
 
 **Feature slice:** a renderer can read one snapshot while the world advances, and it receives only the
 IDs that changed.
@@ -363,7 +366,8 @@ Do not add fixed-point math. Keep the hash cheap and deterministic; do not inclu
 recorded.
 
 **In scope**
-- Run the simulation-only benchmark from M4-03 and M4-05 at 1,000, 2,000, and 5,000 units.
+- Run the simulation-only benchmark from M4-03 at 1,000, 2,000, and 5,000 units. Compare it
+  with the presentation benchmark from M4-05, reporting the costs separately.
 - Compare against the approved budgets in `plan/10`.
 - Record where the time goes: commands, navigation intent, steering, integration, snapshots, and
   presentation copy.
@@ -440,7 +444,7 @@ reference baseline.
 - [ ] A budget miss is documented with the next action.
 - [ ] The CI smoke variant stays within its time limit.
 
-**Depends on:** M4-05, M4-06, M4-07.
+**Depends on:** M4-05, M4-06, M4-07, M4-08.
 
 **Size:** M.
 
