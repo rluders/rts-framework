@@ -29,7 +29,7 @@ Read every document in `docs/planning/plan/` before analyzing the repository.
 The product direction has already been established:
 
 - A generic RTS framework for the Godot community, not a framework exclusively for Crimson Paradox.
-- Three language tiers: GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation (see `docs/planning/plan/09-language-tiers-and-extensibility.md`). Known heavy systems are C++ targets; tier assignment is provisional until profiling against the budgets in `docs/planning/plan/10-performance-budgets.md`.
+- Three language tiers: GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation (see `docs/planning/plan/09-language-tiers-and-extensibility.md`). The known heavy systems listed in ADR-026 are required C++ targets. For other systems, profiling against the budgets in `docs/planning/plan/10-performance-budgets.md` determines the final tier.
 - Godot 4.8 .NET; 2D and 3D from day 0; desktop and console targets only (no browser or mobile); editor-first workflow; modules with reactive in/outs; multiplayer out of scope but kept open.
 - Milestones are deliverable-based. Do not produce calendar estimates; judge progress by completed features, tests, benchmarks, and acceptance criteria.
 - Both individual and group navigation.
@@ -124,7 +124,7 @@ Determine:
 - missing platform/build requirements, including .NET and console support;
 - whether existing benchmarks and the budgets in `docs/planning/plan/10-performance-budgets.md` justify migration.
 
-Do not recommend moving code to a more expensive tier as a preference. The rule is: profile against the budgets, then migrate.
+Do not recommend moving code to a more expensive tier as a preference. For systems outside the required C++ list, profile against the budgets and recommend promotion only for a measured miss attributable to the system.
 
 ## 4. Compare the current code with the target architecture
 
@@ -152,7 +152,7 @@ The plan must:
 - prioritize a minimal architecture and working navigation;
 - introduce benchmarks before premature optimization;
 - use the tier policy in 09 §1: GDScript for low-impact logic, C# for medium-tier logic, C++ for high-cost systems;
-- treat known heavy systems as C++ targets even if an interim C# implementation validates the data model;
+- recommend C++ for the required kernels in ADR-026; for other systems, recommend one final tier using the budget evidence, and allow a cheaper tier that meets the budget;
 - introduce C++ only after boundaries and tests are clear;
 - define public API compatibility and migration strategy;
 - identify task dependencies;

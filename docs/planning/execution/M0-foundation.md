@@ -21,10 +21,10 @@ This milestone is infrastructure and contracts only. No gameplay is rewritten he
 | M0-07 | Restore plugin custom-type registration | GDScript | M | M0-06 |
 | M0-08 | Add the spatial adapter contract with 2D and 3D implementations | GDScript | M | — |
 | M0-09 | Add the 2D demo skeleton | GDScript | M | M0-08 |
-| M0-10 | Add the dimension-aware input and raycast seam | GDScript | M | M0-08 |
+| M0-10 | Add the dimension-aware input and raycast seam | GDScript | M | M0-08, M0-09 |
 
 Ordering: M0-01 → M0-02 → M0-03 → M0-04/M0-05 in parallel. M0-06 → M0-07 can run any time after
-M0-02. M0-08 → M0-09/M0-10 can run in parallel with the CI track.
+M0-02. M0-08 → M0-09 → M0-10 can run in parallel with the CI track.
 
 ---
 
@@ -80,7 +80,8 @@ may offer to create one; decline here.
 **Goal:** a minimal C# assembly builds with the pinned .NET SDK and is callable from GDScript.
 
 **In scope**
-- Add one root C# project using `Godot.NET.Sdk/4.8.0`, with the target framework required by that SDK
+- Add one root C# project using the exact `Godot.NET.Sdk` version selected in M0-01 and recorded in
+  ADR-015, with the target framework required by that SDK
   (verify against the SDK documentation; do not guess).
 - Align the project file name and `project/assembly_name`; prefer `RTSFramework` without a space.
 - Add one `[GlobalClass]` C# node (for example `FrameworkInteropProbe`) with one pure method that
@@ -470,7 +471,7 @@ is testable without a large map.
 - [ ] The `Raycaster` shim emits a deprecation warning once per session.
 - [ ] Tests do not depend on the editor being open.
 
-**Depends on:** M0-08.
+**Depends on:** M0-08, M0-09.
 
 **Size:** M.
 

@@ -22,11 +22,12 @@ Milestones are defined by deliverables, tests, and acceptance criteria, not cale
 Acceptance: the project opens on 4.8 .NET, CI runs GDScript and C# tests, the existing demo still works, a module can be declared and validated, and the 2D and 3D demos run from the same framework code. Inspector wiring is completed later (execution M1-05 and M7-01).
 
 ## M0.5 — Baseline and budgets
-- A stress scene with current units (`NavigationAgent2D`/`NavigationAgent3D`) at 100, 500, 1k, and 2k.
+- Separate workloads at 100, 500, 1k, and 2k: legacy 3D units with `NavigationAgent3D` and synthetic
+  2D benchmark units with `NavigationAgent2D` and workload-only movement.
 - Timings measured separately for navigation, vision, selection, physics, animation, rendering, memory, and managed allocations.
 - p50/p95/p99 for frame time and simulation tick.
 - A reference unit workload, reference hardware, and reference OS/driver recorded.
-- Confirm or revise the performance budgets in `10-performance-budgets.md`.
+- Confirm or revise the performance budgets and freeze the attribution rule in `10-performance-budgets.md`.
 
 Acceptance: a reproducible report exists and the approved metric values are recorded. Every later milestone is compared against it.
 
@@ -35,7 +36,8 @@ Acceptance: a reproducible report exists and the approved metric values are reco
 - Navigation profiles, a cost field, Dijkstra, A*, flow fields, and a cache.
 - The existing navmesh path wrapped as `GodotNavigationBackend`, with 2D and 3D adapters from day 0 (ADR-014).
 - Grid, flow-field, and path overlays in the editor.
-- Initial implementation in C# so the data model and public API can be validated quickly. The known heavy kernels (grid queries, A*/Dijkstra, flow fields, spatial hash, steering, batch updates) are C++ targets and migrate in M4 regardless of profiling (ADR-001, ADR-026). C# is the interim phase, not the final tier.
+- Implement the initial navigation backends in C# to validate the API and measure the simulation in
+  roadmap M3. Port the designated heavy kernels in roadmap M4 (ADR-026).
 - Batch APIs for path and grid queries (ADR-009).
 
 Acceptance: individual units and groups cross obstacles and terrain costs in reproducible 2D and 3D scenes, and are measured against the baseline and the approved budgets.
@@ -46,22 +48,26 @@ Acceptance: individual units and groups cross obstacles and terrain costs in rep
 - 2D and 3D presentation adapters and debug overlays for steering and formations.
 - Profiling that confirms or changes the provisional tier choices (ADR-026).
 
-Acceptance: groups move robustly through choke points at 1k units in 2D and 3D, within the approved budgets.
+Acceptance: groups move robustly through choke points in 2D and 3D with the initial C# backend.
+The 1k native crowd check follows the roadmap M4 ports (execution M3-09).
 
 ## M3 — Simulation world
 *Was M4; it moves ahead of the native migration so that native work targets measured hot paths.*
 - `SimulationWorld` in C#: `EntityId` storage, fixed tick, staged pipeline, double-buffered snapshots (ADR-008, ADR-019).
 - Batch commands, with selection, commands, vision, and the minimap reading from IDs.
 - 2D and 3D presentation adapters (MultiMesh for both) (ADR-014).
-- Vision computed on the grid.
-- The tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it.
+- Define the integration point for grid vision; the vision backend lands in execution M5.
+- Measure the C# tick and storage (execution M4-08) and report the C# demo results (M4-09) before
+  starting the native scaffold and ports. Use the budget results to schedule any tick or storage port.
 
 Acceptance: 2k and 5k units in 2D and 3D demos, with a report against the reference hardware and the approved budgets.
 
 ## M4 — Native core
 *Was M3.*
 - CMake, godot-cpp, and GDExtension, with a Catch2 suite (ADR-002, ADR-003).
-- Migrate the known heavy kernels first: grid queries, A*/Dijkstra, flow fields, spatial hash, steering/crowd, and batch movement.
+- After execution M4-08 and M4-09, build the scaffold (M2-08) and port the designated heavy
+  kernels, including A*/Dijkstra (M2-09), flow fields (M2-10), and spatial hash and steering
+  (M3-04/M3-05). Use the C# simulation measurements for the before/after comparisons.
 - Migrate any additional hot paths identified by profiling in M1–M3.
 - Equivalence tests between the C# and C++ backends.
 - Per-platform native builds; release packaging for Windows, Linux, and macOS, plus console packaging through the engine's supported path (ADR-022), is completed in execution M7-04.

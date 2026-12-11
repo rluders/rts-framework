@@ -52,23 +52,22 @@ not duplicated here.
 Structural reimplementation drivers: no stable entity identity (Node groups and `call_group`), no
 simulation/presentation split, per-unit navigation and vision nodes, no typed components, and no
 tests or benchmarks. The current combat path is partly broken (component-name mismatch, invalid range
-math), and the vision manager processes a group units never join.
+math), and vision processes revealing members of a scene-defined group, including Soldier3 in the demo.
 
 ## Sequencing
 
-```text
-M0 -> M0.5 -> M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7
-```
+1. Complete M0, the M0.5 baseline, and the M1 contracts.
+2. Build the C# navigation and movement backends (M2 and M3), then the C# simulation (M4).
+   M4-08 and M4-09 record the simulation measurements before native work begins.
+3. Start the native scaffold (M2-08), then the scheduled ports (M2-09, M2-10, M3-04, M3-05)
+   and the native crowd check (M3-09). M5 and M6 reuse the earlier contracts and simulation;
+   M7 completes the editor and release work. Task IDs retain their feature grouping.
 
-M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart the core work.
-
-- Critical path: M0-01, M0-02, M0-03, M1-01, M1-02, M1-03, M2-01, M2-03, M2-08, then the native ports
-  (M2-09, M2-10, M3-04, M3-05, M5-02).
-- Parallel tracks: docs, demos, and editor work (M0-06, M0-07, M0-09, M2-11, M7-xx) can run alongside
-  the core track.
-- Known heavy kernels (grid/navigation, A*/Dijkstra, flow fields, spatial hash, steering/crowd,
-  batched movement, grid vision) are C++ targets regardless of the C# interim (ADR-026).
-- Never start a native port before its C# interim and equivalence tests exist.
+The known heavy kernels listed in ADR-026 are required C++ targets. For other systems, use
+the simulation measurements and the attribution rule in [plan/10](10-performance-budgets.md) to choose the final tier.
+Start a native port only after its C# interim is available. Equivalence tests may be added
+with the port and must pass before it merges. Docs, demos, and editor work can run in parallel
+once their prerequisites are available.
 
 ## Mapping to the existing roadmap and ADRs
 
@@ -77,10 +76,10 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 | M0 | M0 | ADR-001, ADR-015, ADR-021, ADR-023, ADR-024 |
 | M0.5 | M0.5 | ADR-026 |
 | M1 | contracts extracted from M0 and M3 | ADR-012, ADR-013, ADR-016 |
-| M2 | M1 | ADR-005, ADR-006, ADR-007, ADR-017, ADR-018 |
-| M3 | M2 | ADR-007, ADR-009, ADR-010, ADR-014 |
+| M2 | M1 plus navigation ports from M4 | ADR-005, ADR-006, ADR-007, ADR-017, ADR-018 |
+| M3 | M2 plus movement ports from M4 | ADR-007, ADR-009, ADR-010, ADR-014 |
 | M4 | M3 | ADR-008, ADR-011, ADR-019 |
-| M5 | M4 plus vision from M1 | ADR-014, ADR-017 |
+| M5 | Vision and minimap from M3 and M5, after M4 native core | ADR-014, ADR-017 |
 | M6 | M5 | ADR-012, ADR-016 |
 | M7 | M6 | ADR-013, ADR-022, ADR-023 |
 

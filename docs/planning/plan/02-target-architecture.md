@@ -28,9 +28,10 @@ Domain systems:
 Modules should be independent wherever practical and selectable according to each game's needs.
 
 ### 3. Native Core — C++20
-Performance-critical paths and batch processing. Known heavy kernels (grid/flow-field navigation, A*/Dijkstra, spatial hash, steering/crowd, batch updates) start in this tier (09 §1):
+Performance-critical paths and batch processing. Known heavy kernels target this tier (09 §1):
 - grid and navigation queries;
-- A*, Dijkstra, and Flow Fields;
+- A* and Dijkstra (implement in C# in M2-06, then port to C++ in M2-09);
+- Flow Fields;
 - spatial index;
 - steering/crowd;
 - batch unit updates;
@@ -102,15 +103,14 @@ rts-framework/
 │   │   ├── movement/
 │   │   ├── formation/
 │   │   ├── combat/
+│   │   │   └── presentation/
 │   │   ├── vision/
 │   │   ├── resource/
 │   │   ├── construction/
 │   │   └── simulation/
+│   │       └── presentation/
 │   ├── dotnet/
 │   │   └── <module>/
-│   ├── presentation/
-│   │   ├── 2d/
-│   │   └── 3d/
 │   ├── debug/
 │   └── editor/
 ├── native/

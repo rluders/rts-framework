@@ -14,13 +14,13 @@ Decisions taken on 2026-12-11 that resolve the open questions in `REVIEW.md`. Th
 
 Estimate its cost as **calls per second × work per call** at the target scale, then:
 
-1. **Hot:** it is a known heavy computation (grid, pathfinding, flow field, spatial index, crowd, batch update, grid vision), or profiling against `10-performance-budgets.md` shows it dominates the tick. Known heavy systems are C++ targets; an interim C# or GDScript implementation is allowed only to validate the data model and public API, not as the final tier.
+1. **Hot:** grid, pathfinding, flow fields, spatial indexing, crowd/steering, batch movement, and grid vision target C++ under ADR-026. Use interim implementations to validate the API and measure the workload. Other systems qualify for promotion when profiling attributes a budget miss to them.
 2. **Medium:** it runs every tick over groups or aggregates, or per entity at a moderate scale, or holds complex gameplay rules that benefit from static typing.
 3. **Light:** it runs on user actions or rare events, or it is editor and tooling code.
 
 C# is also the right tier when a module benefits from .NET libraries or static typing, but its external dependencies must work on every target platform, including consoles. Validate them in M0 rather than assuming they are portable.
 
-Promotion to a more expensive tier requires a measured budget miss. Demotion is allowed whenever a cheaper tier meets the budget. Every migration needs an equivalence test.
+For systems outside the required C++ list, promote only when profiling attributes a budget miss to the system. Demote when a cheaper tier meets the budget, even if it runs slower. Every migration needs an equivalence test.
 
 ### Rules for crossing tiers
 

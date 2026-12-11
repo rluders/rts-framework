@@ -24,7 +24,8 @@ movement may not assume `NavigationAgent2D` or `NavigationAgent3D`.
 | M3-08 | Remove the duplicate movement path | GDScript + C# | M | M3-02 |
 | M3-09 | Add the 1,000-unit crowd stress demo for 2D and 3D | mixed | M | M3-05, M3-07, M3-08, M0.5 |
 
-Ordering: M3-01 → M3-02. M3-03 → M3-04 → M3-05 runs in parallel with the formation track.
+Ordering: M3-01 → M3-02 feeds the initial M4 simulation. M3-03 provides its C# spatial index.
+After M4-08 and M4-09, M2-08 unlocks M3-04, and M3-05 follows M3-04 and M2-10.
 M3-06 → M3-07 needs M3-02 for movement and M1-09 for orders. M3-08 follows M3-02. M3-09 is last.
 
 ---
@@ -98,7 +99,7 @@ do not rely on hash-map order.
   movement finished once, recover from a stuck state.
 
 **Out of scope**
-- Removing the legacy agent code (M3-08).
+- Removing the legacy agent code (follow-up after M3-09 passes).
 - Formation offsets (M3-07).
 - Native steering selection (M3-09).
 - Animation.
@@ -322,7 +323,8 @@ orders to those positions.
   direction, and returns a mapping from ID to world slot position.
 - Use a deterministic assignment that minimizes travel (greedy by distance) and handles invalid or
   dead entities.
-- Emit the move orders through the command queue; do not move entities directly.
+- Queue one move order per assigned entity, with that ID as the sole recipient and its slot as
+  the target.
 - Add tests for count mismatch, duplicate IDs, occupied slots, and rotated formation.
 - Add a 2D and a 3D integration check with a small group.
 
@@ -347,7 +349,7 @@ wedge around the clicked point.
 - [ ] Assignment order is deterministic for the same input set.
 - [ ] The formation rotates with the requested facing.
 - [ ] Dead or stale IDs are skipped with a warning.
-- [ ] Orders go through the command queue and can be rejected by validation.
+- [ ] The queue validates each order and dispatches each slot target only to its assigned entity.
 - [ ] 2D and 3D produce the same relative layout.
 
 **Depends on:** M3-06, M3-02, M1-09.
@@ -369,7 +371,8 @@ it.
 - Audit `UnitEntity._physics_process` and the demo `MoveState`; choose the single movement owner
   (the movement backend and entity integration from M3-02).
 - Reduce `MoveState` to state, animation, or order bookkeeping; it must not set position or velocity.
-- Remove or deprecate the legacy `NavigationAgent` flag once the regression suite passes.
+- Deprecate the legacy `NavigationAgent` flag and keep the fallback selectable until M3-09 passes.
+  Remove the flag and fallback in a follow-up only after M3-09 passes.
 - Add a regression test that a unit ordered twice does not accumulate double speed.
 - Add a test that the state machine still transitions on movement start and finish.
 - Update the demo documentation and any tutorial that describes the old behavior.
@@ -395,7 +398,8 @@ double its velocity.
 - [ ] No demo state writes `position` or `global_position` for movement.
 - [ ] Two commands in a row do not double the speed.
 - [ ] The state machine still transitions to move and back to idle.
-- [ ] The legacy flag is removed or clearly marked deprecated with a removal milestone.
+- [ ] The legacy flag is marked deprecated, still selects the fallback, and lists passing M3-09 as
+  the removal gate.
 - [ ] The 3D and 2D demos both pass the movement regression suite.
 
 **Depends on:** M3-02.

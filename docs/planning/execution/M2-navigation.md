@@ -8,8 +8,9 @@ Exit criteria: individual units and groups cross obstacles and terrain costs in 
 editor can show the grid, costs, flow, and paths.
 
 Tier rule for this milestone (ADR-001, ADR-026): the C# implementations exist to validate the data
-model and public API. A*, Dijkstra, flow fields, and grid queries are known heavy kernels and move to
-C++ regardless of whether the C# version meets the budget.
+model and public API and measure the first simulation. A*, Dijkstra, flow fields, and grid queries
+are required C++ targets under ADR-026. For other systems, profiling against the approved budgets
+decides the final tier.
 
 ## Task map
 
@@ -22,14 +23,15 @@ C++ regardless of whether the C# version meets the budget.
 | M2-05 | Add runtime per-chunk obstacle updates | C# + GDScript | M | M2-03 |
 | M2-06 | Add A* and Dijkstra over the grid, C# interim | C# | M | M2-01, M2-03 |
 | M2-07 | Add the flow field and cache, C# interim | C# | M | M2-06 |
-| M2-08 | Add the native scaffold: CMake, godot-cpp, GDExtension, Catch2 | C++ | M | M0-03, M2-03 |
+| M2-08 | Add the native scaffold: CMake, godot-cpp, GDExtension, Catch2 | C++ | M | M0-03, M2-03, M4-08, M4-09 |
 | M2-09 | Port A* and Dijkstra to C++ with equivalence tests | C++ | M | M2-06, M2-08 |
 | M2-10 | Port the flow field to C++ with batch queries and a benchmark | C++ | M | M2-07, M2-09 |
 | M2-11 | Add navigation debug overlays for 2D and 3D | GDScript + editor | M | M2-04, M2-07 |
 
 Ordering: M2-01 → M2-02 is the backend track. M2-03 → M2-04 → M2-05 is the grid track. M2-06 depends
-on M2-01 and M2-03; M2-07 follows M2-06. M2-08 can start once M2-03 is merged. M2-09 and M2-10 are
-sequential. M2-11 can start after M2-04 and M2-07.
+on M2-01 and M2-03; M2-07 follows M2-06. Use those C# backends to measure the simulation in M4-08
+and M4-09 before starting M2-08. Then run M2-09 followed by the M2-10 flow-field port. M2-11 can
+start after M2-04 and M2-07.
 
 ---
 
@@ -320,7 +322,8 @@ by chunk revision.
 **In scope**
 - Compute an integration field from a goal cell using the grid cost and a chosen neighborhood.
 - Derive a flow direction per cell and expose a batched query for many start cells.
-- Cache fields per goal and per set of chunk revisions; invalidate when any dependency changes.
+- Cache fields by goal and the set of contributing (chunk ID, revision) pairs; invalidate when
+  any dependency changes.
 - Add an API to sample the field for many entities in one call.
 - Add tests for a single goal, multiple goals, obstacle rerouting, cache reuse, and invalidation.
 - Add a benchmark comparing one flow-field build plus N samples against N individual A* queries.
@@ -393,7 +396,7 @@ value; Catch2 and the Godot load check are green.
 - [ ] No generated binaries or object files are committed.
 - [ ] The godot-cpp revision and engine version are pinned and documented.
 
-**Depends on:** M0-03, M2-03.
+**Depends on:** M0-03, M2-03, M4-08, M4-09.
 
 **Size:** M (scaffold, but several build files).
 
@@ -456,7 +459,7 @@ implementation to copy the other's incidental order.
 
 **In scope**
 - Port integration-field construction and flow derivation to the C++ core.
-- Keep the cache semantics from M2-07: goal plus contributing chunk revisions.
+- Keep the cache semantics from M2-07, including each contributing chunk ID and revision.
 - Expose a batched sample API that accepts many packed positions and returns many directions.
 - Add equivalence tests against the C# field on the same grids.
 - Benchmark build time and sampling throughput against the C# version.

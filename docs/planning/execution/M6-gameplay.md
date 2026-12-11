@@ -19,11 +19,12 @@ where a shim is cheap.
 | M6-02 | Add attack, targeting, and range rules in C# | C# | M | M6-01, M3-03 |
 | M6-03 | Split projectiles into simulation and presentation in 2D and 3D | C# + GDScript | M | M6-02, M4-04 |
 | M6-04 | Add the resource economy and collectable module | C# | M | M1-04, M1-06 |
-| M6-05 | Add construction and production queues as a module | C# | M | M6-04, M1-04 |
-| M6-06 | Add minimal squads and abilities | C# | M | M6-02, M6-04 |
+| M6-05 | Add construction and production queues as a module | C# | M | M6-04, M1-04, M4-01 |
+| M6-06 | Add minimal squads and abilities | C# | M | M6-02, M6-04, M3-07 |
 | M6-07 | Build the base-builder and squad-skirmish demo in 2D and 3D | mixed | M | M6-01 to M6-06 |
 
-Ordering: M6-01 → M6-02 → M6-03. M6-04 → M6-05. M6-06 follows M6-02 and M6-04. M6-07 is last.
+Ordering: M6-01 → M6-02 → M6-03. M6-05 follows M6-04 and uses the tick from M4-01.
+M6-06 follows M6-02, M6-04, and M3-07. M6-07 is last.
 
 ---
 
@@ -156,8 +157,8 @@ model.
 
 **Touchpoints:** `addons/rts_framework/features/combat/projectile*.gd`,
 `addons/rts_framework/features/combat/projectile*.tscn`,
-`addons/rts_framework/dotnet/Combat/`, `addons/rts_framework/presentation/2d/`,
-`addons/rts_framework/presentation/3d/`, `tests/`, `demo/`, `docs/`.
+`addons/rts_framework/dotnet/Combat/`, `addons/rts_framework/features/combat/presentation/2d/`,
+`addons/rts_framework/features/combat/presentation/3d/`, `tests/`, `demo/`, `docs/`.
 
 **Acceptance / tests**
 - [ ] A travelling projectile applies damage only on hit.
@@ -267,7 +268,7 @@ once.
 - [ ] Cancellation refunds nothing unless a policy resource says so.
 - [ ] The Node building and a simulation building use the same rules.
 
-**Depends on:** M6-04, M1-04.
+**Depends on:** M6-04, M1-04, M4-01.
 
 **Size:** M.
 
@@ -317,7 +318,7 @@ cooldown.
 - [ ] The example ability applies an effect through public contracts.
 - [ ] No game-specific content leaks into the framework.
 
-**Depends on:** M6-02, M6-04.
+**Depends on:** M6-02, M6-04, M3-07.
 
 **Size:** M.
 

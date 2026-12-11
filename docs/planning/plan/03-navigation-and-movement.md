@@ -75,11 +75,13 @@ struct FlowFieldKey {
     uint32_t navigation_profile_id;
     uint32_t movement_layer_id;
     uint32_t map_revision;
-    uint32_t chunk_revision;   // invalidate locally, not the whole map
+    std::vector<ChunkDependency> chunks; // sorted (chunk_id, revision) pairs
 };
 ```
 
-`chunk_revision` is the normal invalidation path; `map_revision` changes only for global events such as a new map or a layout-wide rebuild.
+M2-07 includes the identity and revision of every contributing chunk. A changed dependency
+invalidates the field locally; `map_revision` changes only for global events such as a new map or a
+layout-wide rebuild.
 
 ## Navigation levels
 

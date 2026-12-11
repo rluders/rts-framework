@@ -3,13 +3,13 @@
 Goal: vision and fog are computed on the grid backend, presentation no longer creates vision nodes per
 unit, and the minimap reads IDs and visibility instead of spawning a circle per unit.
 
-Exit criteria: fog and vision reach 2D/3D parity; `VisionManager` holds no per-unit circle or shape
+Exit criteria: fog and vision reach 2D/3D parity; the new backend uses no per-unit circle or shape
 nodes; the minimap renders from the backend; the native visibility kernel is measured against the C#
 interim.
 
 Current baseline: `VisionManager` creates two `DynamicCircle2D` nodes and one `VisibilityShape3D` per
-unit, but it processes the `revealed_units` group, which units do not join. The feature is therefore
-largely inert today. This milestone must record the actual behavior before replacing it.
+revealing member of the scene-defined `revealed_units` group. In `demo/game.tscn`, `Soldier3`
+belongs to that group and can exercise the per-unit node path. Record this behavior before replacing it.
 
 ## Task map
 
@@ -152,7 +152,8 @@ unit.
 `addons/rts_framework/features/vision/*.tscn`, `demo/`, `tests/`, `docs/`.
 
 **Acceptance / tests**
-- [ ] No `DynamicCircle2D` or `VisibilityShape3D` is instantiated at runtime.
+- [ ] The new backend instantiates zero `DynamicCircle2D` and `VisibilityShape3D` nodes. The legacy
+  backend may still instantiate them for comparison.
 - [ ] The fog texture matches the backend visibility state.
 - [ ] A unit is hidden and revealed at the correct distance and behind walls.
 - [ ] The legacy flag still shows the old behavior for comparison.
@@ -176,9 +177,10 @@ flag is removed in M5-05 or later.
 
 **In scope**
 - Remove per-unit minimap circle creation.
-- Draw entity markers by `EntityId` and team color from the registry or snapshot; draw explored and
-  visible fog from the vision backend.
-- Show selection markers from the selection state.
+- For the observing team, draw markers for live friendly units and live enemies that the vision
+  backend reports as currently visible. Use the registry or snapshot for `EntityId` and team color,
+  and the vision backend for explored and visible fog.
+- Show selection markers only for eligible entities.
 - Support 2D and 3D demos with the same minimap logic.
 - Add tests for marker count, despawn removal, and fog parity with the main view.
 - Keep the minimap resolution configurable.
@@ -190,7 +192,8 @@ flag is removed in M5-05 or later.
 
 **Part / tier:** UI; GDScript light tier.
 
-**Feature slice:** the minimap shows all live units and the correct fog without one node per unit.
+**Feature slice:** the minimap shows eligible live units and fog for the observing team. Hidden
+enemies have no marker.
 
 **Contracts / events:** C-15; consumes C-01, C-02, E-02.
 
@@ -198,7 +201,8 @@ flag is removed in M5-05 or later.
 `addons/rts_framework/features/vision/minimap.tscn`, `demo/`, `tests/`, `docs/`.
 
 **Acceptance / tests**
-- [ ] The marker count equals the live entity count.
+- [ ] The marker count equals the number of eligible live units for the observing team; a live
+  enemy loses its marker when it leaves current visibility.
 - [ ] Despawn removes the marker.
 - [ ] Team colors and selection markers are correct.
 - [ ] Fog matches the main view for the same tick.
@@ -225,7 +229,8 @@ bounds.
   cones.
 - Verify the 3D visual reveal matches the grid result.
 - Remove the `legacy_vision` flag once parity passes, or document a short extension with a removal
-  date.
+  date. When the flag is removed, remove `DynamicCircle2D` and `VisibilityShape3D` from the runtime
+  vision path.
 - Add a short performance check at 1,000 viewers in both dimensions.
 - Document the visibility rules and the overlay toggles.
 

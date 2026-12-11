@@ -24,7 +24,7 @@ implementations arrive in M2 and M4.
 | M1-08 | Move selection to `EntityId` and emit selection events | GDScript | M | M1-02, M1-04, M1-07 |
 | M1-09 | Add the command queue, command resource, and validator seam | GDScript | M | M1-04, M1-08 |
 | M1-10 | Add 2D camera and 2D/3D selection integration | GDScript | M | M0-10, M1-08 |
-| M1-11 | Retire the empty `Signals` autoload and `call_group` dispatch | GDScript | M | M1-04, M1-08, M1-09 |
+| M1-11 | Retire the empty `Signals` autoload and legacy selection groups | GDScript | M | M1-04, M1-08, M1-09 |
 
 Ordering: M1-01 → M1-02 → M1-03 is the identity spine. M1-04 and M1-05 form the event/module spine
 in parallel. M1-06 → M1-07 must precede M1-08. M1-09 follows M1-08. M1-11 is last.
@@ -417,20 +417,21 @@ The empty `units` group scan is the performance issue that M3 and M4 address.
 ordered queue instead of a direct group call.
 
 **In scope**
-- Add a `Command` Resource: type, issuing team, target entity ID or target position, payload, and
-  issuer metadata.
+- Add a `Command` Resource: type, issuing team, recipient entity IDs, target entity ID or target position,
+  payload, and issuer metadata. Capture all selected IDs at issuance for a selection-wide order.
 - Add a per-team `CommandQueue` with enqueue, peek, drain-valid, and clear; preserve order.
-- Add a validator contract with built-in checks: team ownership, target exists and is alive, target
-  kind is valid for the command, and the target is within map bounds.
+- Add a validator contract with built-in checks: recipients exist, are alive, and belong to the
+  issuing team; the target is live when applicable, has the correct kind, and is within map bounds.
 - Change `CommandManager` to build commands and enqueue them; validate before dispatch.
 - Replace the every-frame hover raycast with an event-driven or throttled target update.
-- Keep the existing `call_group` execution path behind the queue, so demo behavior is unchanged.
+- At dispatch, resolve the recorded recipient IDs through the registry and invoke the existing unit
+  handler only for those recipients that still pass validation.
 - Emit `OrderIssued` for accepted commands and `OrderFailed` with a reason for rejected ones.
 - Add tests for ordering, validation reasons, and idle raycast suppression.
 
 **Out of scope**
 - Executing commands in C# (M4).
-- Replacing the group dispatch (M1-11).
+- Removing the legacy selection groups (M1-11).
 - New command types beyond the ones the demo uses.
 
 **Part / tier:** command; GDScript light tier, with the contract shaped for a C# executor later.
@@ -444,7 +445,8 @@ produces an `OrderFailed` event instead of a silent no-op.
 `tests/gdscript/`, `docs/`.
 
 **Acceptance / tests**
-- [ ] Commands execute in enqueue order.
+- [ ] Commands execute in enqueue order. A single-recipient order reaches only that entity; a
+  selection-wide order reaches the captured IDs even if selection changes before dispatch.
 - [ ] An invalid command is rejected with a specific reason and never dispatched.
 - [ ] No raycast occurs while the mouse is still.
 - [ ] A full queue is reported, not silently dropped.
@@ -507,14 +509,14 @@ margin so a tiny test window still works.
 
 ---
 
-## M1-11 — Retire the empty `Signals` autoload and `call_group` dispatch
+## M1-11 — Retire the empty `Signals` autoload and legacy selection groups
 
 **Goal:** cross-module wiring goes through channels and IDs; the placeholder autoload and group-name
 dispatch are gone.
 
 **In scope**
-- Replace `get_tree().call_group("team_%d_selected", "_on_command_issued", ...)` with dispatch to the
-  selected entity IDs or a command executor that resolves IDs.
+- Use the recipient ID dispatch from M1-09. Remove any remaining callers of the old
+  `team_<n>_selected` dispatch.
 - Remove the dead `units_selected` and `command_issued` connections in `RTSController`; subscribe to
   the selection and command channels instead.
 - Stop depending on `team_<n>_selected` groups; remove the groups when no caller remains.
@@ -542,8 +544,8 @@ and attacks.
 
 **Acceptance / tests**
 - [ ] No `call_group("team_%d_selected", ...)` remains.
-- [ ] A move order reaches exactly the selected entities.
-- [ ] An attack order reaches the selected entities with the correct target ID.
+- [ ] Move and attack orders reach exactly their recorded recipients.
+- [ ] Attack orders deliver the correct target ID.
 - [ ] Selection events and command events are delivered through channels.
 - [ ] State-machine signals remain node-local.
 - [ ] The `Signals` autoload is either absent or a documented no-op shim.
