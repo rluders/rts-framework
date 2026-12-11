@@ -20,7 +20,10 @@ Estimate its cost as **calls per second × work per call** at the target scale, 
 
 C# is also the right tier when a module benefits from .NET libraries or static typing, but its external dependencies must work on every target platform, including consoles. Validate them in M0 rather than assuming they are portable.
 
-Promotion to a more expensive tier requires a measured budget miss. Demotion is allowed whenever a cheaper tier meets the budget. Every migration needs an equivalence test.
+Promotion to a more expensive tier requires a measured budget miss. For systems that are not known
+heavy kernels, demotion is allowed whenever a cheaper tier meets the budget, even if native code is
+faster; known heavy systems stay C++ targets and their interim implementation is not a demotion.
+Every migration needs an equivalence test.
 
 ### Rules for crossing tiers
 

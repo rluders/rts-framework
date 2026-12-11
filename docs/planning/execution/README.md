@@ -19,8 +19,9 @@ review and CI until a human merges it. Amaru Light is an agentic workflow, not a
    lines, excluding generated files. If a task grows past that, it is split before work starts.
 3. **One behavior.** A PR adds or changes exactly one observable behavior, plus its tests.
 4. **Green after every merge.** Once the test runner exists (M0-04), the pinned editor imports the
-   project, `dotnet build` succeeds, tests pass, and the existing 3D demo plus the 2D demo boot
-   headless. Before M0-04, the equivalent build and headless-import checks must pass.
+   project, `dotnet build` succeeds, tests pass, and the existing 3D demo boots headless. Once M0-09
+   lands, the 2D demo boots headless as well. Before M0-04, the equivalent build and headless-import
+   checks must pass.
 5. **Tests travel with the change.** Bug fixes ship a regression test. Tier migrations ship an
    equivalence test and a before/after benchmark.
 6. **Deprecate, do not delete.** Public APIs get a shim until the replacement passes tests, so the
@@ -72,7 +73,7 @@ Branch naming: `m<milestone>/<id>-<slug>`, for example `m0/M0-02-dotnet-project`
 | C-03 | `ISpatialAdapter`: get/set simulation position, forward, dimension; Node2D and Node3D adapters | M0 |
 | C-04 | `EventChannel` and `GameEvent`: typed, editor-wired gameplay events | M1 |
 | C-05 | `ModuleSpec` and `ModuleRegistry`: inputs, outputs, dependencies, backends, enable/disable | M1 |
-| C-06 | `Command`, `CommandQueue`, and `ICommandValidator` | M1 |
+| C-06 | `Command` (type, team, recipient IDs, target), `CommandQueue`, and `ICommandValidator` | M1 |
 | C-07 | `INavigationBackend` and `NavigationProfile` | M2 |
 | C-08 | `NavigationWorld`: chunked grid with cost, elevation, obstacle, and revision | M2 |
 | C-09 | `IMovementBackend` and steering stages (seek, arrive, separation, avoidance) | M3 |
@@ -115,7 +116,7 @@ Branch naming: `m<milestone>/<id>-<slug>`, for example `m0/M0-02-dotnet-project`
 | M2 | [M2-navigation.md](M2-navigation.md) | 11 | Navigation | Grid and navmesh backends, A*, Dijkstra, flow fields, native kernels, overlays |
 | M3 | [M3-movement.md](M3-movement.md) | 9 | Movement, steering, crowd, formations | One movement source; native spatial index and steering; 1k crowd in budget |
 | M4 | [M4-simulation.md](M4-simulation.md) | 9 | Simulation world and presentation | Fixed tick, snapshots, 2D/3D plus MultiMesh; 5k demo |
-| M5 | [M5-vision.md](M5-vision.md) | 5 | Vision and minimap | Grid visibility backend; no per-unit vision nodes; 2D/3D parity |
+| M5 | [M5-vision.md](M5-vision.md) | 5 | Vision and minimap | Grid visibility backend; no per-unit vision nodes on the new backend; 2D/3D parity |
 | M6 | [M6-gameplay.md](M6-gameplay.md) | 7 | Gameplay modules | Combat, economy, production, squads, abilities; genre demo |
 | M7 | [M7-editor-release.md](M7-editor-release.md) | 5 | Editor, docs, release | Documented API, debug dock, `0.x` release, 5k/10k report |
 
@@ -135,7 +136,8 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 - Parallel tracks: docs, demos, and editor work can run alongside the core track.
 - Known heavy kernels migrate to C++ regardless of whether the C# interim meets the budget
   (ADR-026). The C# version is a data-model and API validation step, not the final tier.
-- Never start a native port before its C# interim and equivalence tests exist (ADR-026).
+- Never start a native port before its C# interim exists. Equivalence tests may be added in the same
+  PR as the port, but they must pass before that PR merges (ADR-026).
 
 ## 9. Verification notes for M0-01
 

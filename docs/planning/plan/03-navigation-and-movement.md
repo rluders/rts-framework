@@ -75,11 +75,16 @@ struct FlowFieldKey {
     uint32_t navigation_profile_id;
     uint32_t movement_layer_id;
     uint32_t map_revision;
-    uint32_t chunk_revision;   // invalidate locally, not the whole map
+    // Every chunk that contributed to the integration field, not only the goal chunk.
+    // Store the dependency set directly, or a stable fingerprint of sorted (chunk_id, revision) pairs.
+    uint64_t dependency_fingerprint;
 };
 ```
 
-`chunk_revision` is the normal invalidation path; `map_revision` changes only for global events such as a new map or a layout-wide rebuild.
+`dependency_fingerprint` covers every chunk the field reads, so an edit to any contributing chunk
+invalidates the field. A single `chunk_revision` is insufficient because a flow field can span
+multiple chunks. `map_revision` changes only for global events such as a new map or a layout-wide
+rebuild.
 
 ## Navigation levels
 

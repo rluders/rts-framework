@@ -322,7 +322,9 @@ orders to those positions.
   direction, and returns a mapping from ID to world slot position.
 - Use a deterministic assignment that minimizes travel (greedy by distance) and handles invalid or
   dead entities.
-- Emit the move orders through the command queue; do not move entities directly.
+- Emit the move orders through the command queue; do not move entities directly. Issue one order per
+  assigned slot with exactly one recipient ID, so a five-slot wedge produces five commands rather
+  than broadcasting two slot orders to the whole selection.
 - Add tests for count mismatch, duplicate IDs, occupied slots, and rotated formation.
 - Add a 2D and a 3D integration check with a small group.
 
@@ -344,6 +346,7 @@ wedge around the clicked point.
 
 **Acceptance / tests**
 - [ ] The number of assigned slots equals the number of live selected entities.
+- [ ] Each slot order names exactly one recipient; no order is broadcast to the whole selection.
 - [ ] Assignment order is deterministic for the same input set.
 - [ ] The formation rotates with the requested facing.
 - [ ] Dead or stale IDs are skipped with a warning.
@@ -369,7 +372,8 @@ it.
 - Audit `UnitEntity._physics_process` and the demo `MoveState`; choose the single movement owner
   (the movement backend and entity integration from M3-02).
 - Reduce `MoveState` to state, animation, or order bookkeeping; it must not set position or velocity.
-- Remove or deprecate the legacy `NavigationAgent` flag once the regression suite passes.
+- Deprecate the legacy `NavigationAgent` flag in this task, but keep its fallback path until M3-09's
+  crowd check passes; remove the flag only after that check succeeds.
 - Add a regression test that a unit ordered twice does not accumulate double speed.
 - Add a test that the state machine still transitions on movement start and finish.
 - Update the demo documentation and any tutorial that describes the old behavior.
@@ -395,7 +399,8 @@ double its velocity.
 - [ ] No demo state writes `position` or `global_position` for movement.
 - [ ] Two commands in a row do not double the speed.
 - [ ] The state machine still transitions to move and back to idle.
-- [ ] The legacy flag is removed or clearly marked deprecated with a removal milestone.
+- [ ] The legacy flag is marked deprecated with M3-09 as the removal gate; it is not removed until
+      M3-09 passes.
 - [ ] The 3D and 2D demos both pass the movement regression suite.
 
 **Depends on:** M3-02.
@@ -404,7 +409,8 @@ double its velocity.
 
 **Agent notes:** this is a cleanup with behavioral risk; land it only after M3-02 is stable. Keep the
 change mechanical: remove one owner, not both. If a state needs to interrupt movement, it should issue
-a stop through the movement API.
+a stop through the movement API. Do not remove the legacy fallback in M3-08; M3-09 compares the native
+and C# steering paths and is the removal gate.
 
 ---
 
@@ -419,7 +425,9 @@ native steering and formation paths.
 - Use the native spatial index and steering; use a formation layout for the initial order.
 - Record frame and tick p50/p95/p99, crowd update cost, and memory; compare against the baseline and
   the approved budgets.
-- Include a fallback switch to the C# steering path for comparison.
+- Keep a fallback switch to the C# steering path for comparison.
+- Remove the deprecated legacy `NavigationAgent` fallback only after the native and C# paths pass the
+  crowd comparison.
 - Document the result and any budget miss with the follow-up task that addresses it.
 - Add a short CI smoke variant at a small unit count.
 
@@ -440,6 +448,7 @@ native steering and formation paths.
 - [ ] 1,000 units complete the choke-point route without deadlock in both dimensions.
 - [ ] p95 frame and tick are reported against the budget.
 - [ ] The native and C# steering paths are both measured.
+- [ ] The legacy `NavigationAgent` fallback is removed after the crowd check passes.
 - [ ] The result is reproducible with the recorded seed and commit.
 - [ ] A missed budget is documented, not hidden.
 - [ ] The CI smoke variant stays within its time limit.

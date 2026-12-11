@@ -35,7 +35,7 @@ The full issue template, labels, contract catalog, event catalog, and Definition
 | M2 | [M2-navigation.md](../execution/M2-navigation.md) | 11 | Navigation | Grid and navmesh backends, A*, Dijkstra, flow fields, native kernels, overlays |
 | M3 | [M3-movement.md](../execution/M3-movement.md) | 9 | Movement, steering, crowd, formations | One movement source; native spatial index and steering; 1k crowd in budget |
 | M4 | [M4-simulation.md](../execution/M4-simulation.md) | 9 | Simulation world and presentation | Fixed tick, snapshots, 2D/3D plus MultiMesh; 5k demo |
-| M5 | [M5-vision.md](../execution/M5-vision.md) | 5 | Vision and minimap | Grid visibility backend; no per-unit vision nodes; 2D/3D parity |
+| M5 | [M5-vision.md](../execution/M5-vision.md) | 5 | Vision and minimap | Grid visibility backend; no per-unit vision nodes on the new backend; 2D/3D parity |
 | M6 | [M6-gameplay.md](../execution/M6-gameplay.md) | 7 | Gameplay modules | Combat, economy, production, squads, abilities; genre demo |
 | M7 | [M7-editor-release.md](../execution/M7-editor-release.md) | 5 | Editor, docs, release | Documented API, debug dock, `0.x` release, 5k/10k report |
 
@@ -67,8 +67,10 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 - Parallel tracks: docs, demos, and editor work (M0-06, M0-07, M0-09, M2-11, M7-xx) can run alongside
   the core track.
 - Known heavy kernels (grid/navigation, A*/Dijkstra, flow fields, spatial hash, steering/crowd,
-  batched movement, grid vision) are C++ targets regardless of the C# interim (ADR-026).
-- Never start a native port before its C# interim and equivalence tests exist.
+  batched movement, grid vision) are C++ targets; the C# version is an interim that validates the
+  data model and API and is not a candidate for the final tier (ADR-026).
+- Never start a native port before its C# interim exists. Equivalence tests may be added in the same
+  PR as the port, but they must pass before that PR merges.
 
 ## Mapping to the existing roadmap and ADRs
 
@@ -80,7 +82,7 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 | M2 | M1 | ADR-005, ADR-006, ADR-007, ADR-017, ADR-018 |
 | M3 | M2 | ADR-007, ADR-009, ADR-010, ADR-014 |
 | M4 | M3 | ADR-008, ADR-011, ADR-019 |
-| M5 | M4 plus vision from M1 | ADR-014, ADR-017 |
+| M5 | M3 (grid vision) and M5 (vision/minimap modules), plus the M4 native core for the C++ vision kernel | ADR-014, ADR-017 |
 | M6 | M5 | ADR-012, ADR-016 |
 | M7 | M6 | ADR-013, ADR-022, ADR-023 |
 

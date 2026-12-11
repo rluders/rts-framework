@@ -84,7 +84,7 @@ Extend the existing `addons/rts_framework/features/<module>/` layout rather than
 Keep MIT, as in the existing `LICENSE` files. Third-party code must be MIT-compatible.
 
 ## ADR-026 — Performance budgets and tier promotion (Accepted)
-Acceptable metrics are explicit and versioned in `10-performance-budgets.md`. Tier assignment is provisional until the system is measured against those budgets. Promotion to a more expensive tier requires a measured budget miss; demotion is allowed when a cheaper tier meets the budget. Known heavy systems (grid/navigation, pathfinding, flow fields, spatial hash, steering/crowd, batch movement, grid vision) are C++ targets.
+Acceptable metrics are explicit and versioned in `10-performance-budgets.md`. For systems that are not known heavy kernels, tier assignment is provisional until the system is measured against those budgets. Promotion to a more expensive tier requires a measured budget miss; demotion is allowed when a cheaper tier meets the budget, even if native code is faster. Known heavy systems (grid/navigation, pathfinding, flow fields, spatial hash, steering/crowd, batch movement, grid vision) are C++ targets; their C# or GDScript implementation is an interim that validates the data model and API, not a demotion candidate.
 *Why:* profiling decides where code lives, not intuition, and every migration has a before/after benchmark and an equivalence test.
 *Consequence:* M0.5 records the approved values; every later milestone reports against them.
 

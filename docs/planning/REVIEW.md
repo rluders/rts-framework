@@ -48,7 +48,7 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 ## Suggested changes to the plan
 
 - Add **M0.5, a baseline**: a stress scene with the current units at 100, 500, 1k and 2k, with simulation and render timings split. It needs no new architecture.
-- Reorder to **M1 Navigation, then M2 Movement, then M4 SimulationWorld in GDScript, then M3 Native**. Migrate only the hot paths the GDScript world proves slow.
+- Reorder to **M1 Navigation, then M2 Movement, then M4 SimulationWorld in GDScript, then M3 Native**. Migrate only the hot paths the GDScript world proves slow. *(Historical proposal; the adopted per-milestone native order is in the resolution map and `plan/11`.)*
 - Add an **ADR for C# vs C++** and an **ADR for the Node-free entity interface** (selection, commands, vision).
 - Change M5 to **"Adapt existing gameplay systems"**, scoped by what exists today.
 - Pin the Godot version and fix the CI image as part of M0.
@@ -63,7 +63,7 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 | Target structure conflicts with the repo | ADR-024 extends `features/<module>/`; 02 now uses the ADR-024 tree. |
 | 2D vs 3D is listed as open | ADR-014: 2D and 3D from day 0. |
 | M5 reads like new work | M5 now explicitly adapts existing systems and adds squads/abilities. |
-| Roadmap order is reversed | Baseline, then navigation/movement/simulation, then native migration of measured hot paths. |
+| Roadmap order is reversed | Baseline, then contracts, navigation, movement, and simulation; known heavy kernels migrate within the milestone that introduces them, after the C# interim and equivalence tests, instead of waiting for a separate native phase. |
 | Prompt forbids commits while producing files | The audit phase still forbids commits; reports now go to `docs/planning/reports/`. |
 | Units without Nodes have no interface | ADR-016: `EntityId` and spatial queries for selection, commands, vision, and minimap. |
 | No baseline for the current navigation backend | M0.5 baseline with explicit budgets in plan/10. |

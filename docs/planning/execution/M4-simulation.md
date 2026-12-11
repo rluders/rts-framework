@@ -21,11 +21,11 @@ remain for special units and buildings; large homogeneous populations live in th
 | M4-05 | Add the MultiMesh presentation backend for 2D and 3D | GDScript + C# | M | M4-04 |
 | M4-06 | Move selection and commands onto snapshots and the spatial index | mixed | M | M4-04, M1-08, M1-09, M3-03 |
 | M4-07 | Add determinism-friendly rules and replay tests | C# | M | M4-01, M4-02 |
-| M4-08 | Decide the tick tier from measurement, and record it | C# / docs | S | M4-03, M0.5 |
+| M4-08 | Decide the tick tier from measurement, and record it | C# / docs | S | M4-03, M4-05, M0.5 |
 | M4-09 | Add the 5,000-unit demo and performance report for 2D and 3D | mixed | M | M4-05, M4-06, M4-07 |
 
 Ordering: M4-01 → M4-02 → M4-03 → M4-04 → M4-05. M4-06 follows M4-04. M4-07 can run after M4-02.
-M4-08 after M4-03. M4-09 last.
+M4-08 after M4-03 and M4-05. M4-09 last.
 
 ---
 
@@ -197,8 +197,8 @@ layout documented for the native port.
 
 **Contracts / events:** C-14; consumes C-13.
 
-**Touchpoints:** `addons/rts_framework/presentation/2d/`,
-`addons/rts_framework/presentation/3d/`, `tests/`, `demo/`, `docs/`.
+**Touchpoints:** `addons/rts_framework/features/presentation/2d/`,
+`addons/rts_framework/features/presentation/3d/`, `tests/`, `demo/`, `docs/`.
 
 **Acceptance / tests**
 - [ ] Binding twice for the same ID is rejected or returns the existing binding.
@@ -241,8 +241,8 @@ units, the entity ID remains the join key.
 
 **Contracts / events:** C-14; consumes C-13.
 
-**Touchpoints:** `addons/rts_framework/presentation/2d/`,
-`addons/rts_framework/presentation/3d/`, `tests/`, `demo/`, `benchmarks/`, `docs/`.
+**Touchpoints:** `addons/rts_framework/features/presentation/2d/`,
+`addons/rts_framework/features/presentation/3d/`, `tests/`, `demo/`, `benchmarks/`, `docs/`.
 
 **Acceptance / tests**
 - [ ] Instance count equals live entity count.
@@ -269,7 +269,9 @@ groups or owns movement state.
 **In scope**
 - Selection queries the simulation’s spatial index for the cursor or box, using presentation
   positions for screen projection.
-- Commands carry entity IDs and target IDs or positions; validation uses the world’s read view.
+- Commands carry recipient entity IDs plus target IDs or positions; validation uses the world’s read
+  view. A selection-wide order carries all selected IDs in one command; per-slot formation orders
+  carry one recipient each.
 - Command submission goes to `SimulationWorld.submit_commands` in a batch.
 - Keep special Node entities working through an adapter that maps their IDs into the same command
   path.
@@ -284,8 +286,8 @@ groups or owns movement state.
 
 **Part / tier:** selection, command, simulation; mixed.
 
-**Feature slice:** selecting and ordering 5,000 units does not scan every Node and does not submit one
-command per entity.
+**Feature slice:** selecting and ordering 5,000 units does not scan every Node, and a selection-wide
+order is submitted as one command with all recipient IDs rather than one command per entity.
 
 **Contracts / events:** C-12, C-14; E-02, E-03, E-09.
 
@@ -391,7 +393,7 @@ recorded.
 - [ ] A follow-up issue exists when the decision requires code.
 - [ ] The fallback path is documented.
 
-**Depends on:** M4-03, M0.5.
+**Depends on:** M4-03, M4-05, M0.5.
 
 **Size:** S (docs and benchmark run; no feature code).
 

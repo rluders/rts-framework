@@ -417,11 +417,13 @@ The empty `units` group scan is the performance issue that M3 and M4 address.
 ordered queue instead of a direct group call.
 
 **In scope**
-- Add a `Command` Resource: type, issuing team, target entity ID or target position, payload, and
-  issuer metadata.
+- Add a `Command` Resource: type, issuing team, recipient entity IDs, target entity ID or target
+  position, payload, and issuer metadata. A selection-wide order captures every selected ID; an
+  order with no recipients is invalid.
 - Add a per-team `CommandQueue` with enqueue, peek, drain-valid, and clear; preserve order.
-- Add a validator contract with built-in checks: team ownership, target exists and is alive, target
-  kind is valid for the command, and the target is within map bounds.
+- Add a validator contract with built-in checks: team ownership, recipients exist and are owned by
+  the issuing team, target exists and is alive, target kind is valid for the command, and the target
+  is within map bounds.
 - Change `CommandManager` to build commands and enqueue them; validate before dispatch.
 - Replace the every-frame hover raycast with an event-driven or throttled target update.
 - Keep the existing `call_group` execution path behind the queue, so demo behavior is unchanged.
@@ -445,6 +447,8 @@ produces an `OrderFailed` event instead of a silent no-op.
 
 **Acceptance / tests**
 - [ ] Commands execute in enqueue order.
+- [ ] Dispatch delivers each order only to its recipient IDs; two slot orders do not fan out to the
+      whole selection.
 - [ ] An invalid command is rejected with a specific reason and never dispatched.
 - [ ] No raycast occurs while the mouse is still.
 - [ ] A full queue is reported, not silently dropped.
@@ -514,7 +518,8 @@ dispatch are gone.
 
 **In scope**
 - Replace `get_tree().call_group("team_%d_selected", "_on_command_issued", ...)` with dispatch to the
-  selected entity IDs or a command executor that resolves IDs.
+  command's recipient entity IDs (or a command executor that resolves them). A selection-wide order
+  captures every selected ID once, at issue time.
 - Remove the dead `units_selected` and `command_issued` connections in `RTSController`; subscribe to
   the selection and command channels instead.
 - Stop depending on `team_<n>_selected` groups; remove the groups when no caller remains.
@@ -542,7 +547,7 @@ and attacks.
 
 **Acceptance / tests**
 - [ ] No `call_group("team_%d_selected", ...)` remains.
-- [ ] A move order reaches exactly the selected entities.
+- [ ] A move order reaches exactly the command's recipient IDs, including per-slot formation orders.
 - [ ] An attack order reaches the selected entities with the correct target ID.
 - [ ] Selection events and command events are delivered through channels.
 - [ ] State-machine signals remain node-local.

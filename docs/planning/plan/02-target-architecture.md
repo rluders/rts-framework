@@ -28,9 +28,12 @@ Domain systems:
 Modules should be independent wherever practical and selectable according to each game's needs.
 
 ### 3. Native Core — C++20
-Performance-critical paths and batch processing. Known heavy kernels (grid/flow-field navigation, A*/Dijkstra, spatial hash, steering/crowd, batch updates) start in this tier (09 §1):
+Performance-critical paths and batch processing. Known heavy kernels are C++ targets (09 §1). A* and
+Dijkstra start as the C# interim in M2-06 and port to C++ in M2-09; flow fields follow the same
+pattern (M2-07 → M2-10). The remaining kernels start in C++ once the native scaffold exists (M2-08):
 - grid and navigation queries;
-- A*, Dijkstra, and Flow Fields;
+- A* and Dijkstra (C# interim M2-06 → C++ M2-09);
+- flow fields (C# interim M2-07 → C++ M2-10);
 - spatial index;
 - steering/crowd;
 - batch unit updates;
@@ -105,12 +108,12 @@ rts-framework/
 │   │   ├── vision/
 │   │   ├── resource/
 │   │   ├── construction/
-│   │   └── simulation/
+│   │   ├── simulation/
+│   │   └── presentation/
+│   │       ├── 2d/
+│   │       └── 3d/
 │   ├── dotnet/
 │   │   └── <module>/
-│   ├── presentation/
-│   │   ├── 2d/
-│   │   └── 3d/
 │   ├── debug/
 │   └── editor/
 ├── native/

@@ -11,7 +11,7 @@ desktop release is available; the 5k/10k report and the console gating decision 
 
 | ID | Task (GitHub issue title) | Tier | Size | Depends on |
 |---|---|---|---|---|
-| M7-01 | Add editor module registration, inspectors, and validation | GDScript + editor | M | M0-07, M1-05 |
+| M7-01 | Add editor module registration, inspectors, and validation | GDScript + editor | M | M0-07, M1-05, M2-01, M3-06 |
 | M7-02 | Add the debug dock and profiler overlays | GDScript + editor | M | M2-11, M3-05, M5-05 |
 | M7-03 | Write the API reference, tutorials, and changelog | docs | M | M6-07 |
 | M7-04 | Add the release pipeline and the `0.x` Asset Library package | infra | M | M7-03 |
@@ -61,7 +61,7 @@ dependency.
 - [ ] Plugin reload does not duplicate registrations.
 - [ ] Headless validation returns a non-zero code on error.
 
-**Depends on:** M0-07, M1-05.
+**Depends on:** M0-07, M1-05, M2-01, M3-06.
 
 **Size:** M.
 

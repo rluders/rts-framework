@@ -17,7 +17,7 @@ Plan progressive tests at 100, 500, 1,000, 2,000, 5,000, and 10,000 units.
 ## Product decisions
 
 - Generic framework for the Godot community.
-- Three language tiers: GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation. Tier assignment is provisional and governed by profiling against the budgets in `10-performance-budgets.md` (ADR-001, ADR-026).
+- Three language tiers: GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation. For systems that are not known heavy kernels, tier assignment is provisional and governed by profiling against the budgets in `10-performance-budgets.md`; a cheaper tier that meets its budget is acceptable even if native code is faster (ADR-001, ADR-026).
 - Known heavy systems (grid/flow-field navigation, A*/Dijkstra, spatial hash, steering/crowd, batch simulation) are C++ targets (09 §1).
 - Editor-first, visual workflow: nodes, Resources, signals, and event channels (ADR-013).
 - Modules with reactive in/outs, broad enough for styles from Company of Heroes to MOBAs (ADR-012).
