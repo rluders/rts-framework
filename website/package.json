@@ -1,0 +1,30 @@
+{
+  "name": "rts-framework-docs",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "^22.15.0 || >=23.5.0"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "fumadocs-core": "16.20.4",
+    "fumadocs-mdx": "16.1.2",
+    "fumadocs-ui": "16.20.4",
+    "next": "16.5.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  }
+}
