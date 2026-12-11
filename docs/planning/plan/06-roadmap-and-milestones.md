@@ -1,81 +1,96 @@
 # 06 — Roadmap
 
-Revised 2026-12-11 after `REVIEW.md` and the decisions in 08 and 09. Estimates are for one lead developer, given as optimistic to realistic ranges.
+> **Status:** this page is the grouped roadmap. The authoritative milestone and task breakdown is
+> [`11-execution-plan.md`](11-execution-plan.md) and [`../execution/`](../execution/README.md). The
+> headings below group work differently; use the mapping in `11` when creating issues. In particular,
+> the execution plan separates contracts (M1), navigation (M2), movement (M3), simulation (M4), vision
+> (M5), gameplay (M6), and editor/release (M7).
 
-**Total: about 46–64 weeks** (originally 30). The increase comes from the C# tier, 2D support, editor tooling, and a baseline milestone. M5 shrinks because its systems already exist.
+Milestones are defined by deliverables, tests, and acceptance criteria, not calendar estimates. The project is developed incrementally and autonomously with AI assistance; sequencing and dependencies matter, dates do not. Each milestone ends with a demonstrable vertical slice and a comparison against the budgets in `10-performance-budgets.md` (ADR-026).
 
-## M0 — Foundation (3–4 weeks)
+## M0 — Foundation
 - Upgrade to Godot 4.8 .NET: update `project.godot` and align the CI image (ADR-015).
 - Add the C# project (`.csproj`) and `dotnet build` in CI.
 - Set up GdUnit4 for GDScript and C# (ADR-021).
 - Declare the public API and adopt `0.x` versioning (ADR-023).
 - Add a module registry with in/out declarations and an `EventChannel` Resource (ADR-012, ADR-013).
 - Add `EntityId` and a registry that covers the existing Node units (ADR-016).
+- Add a 2D demo and a 3D demo that exercise the same simulation and gameplay API (ADR-014).
 - Add a benchmark harness that splits simulation and render timings.
+- Add the provisional performance budgets from `10-performance-budgets.md` (ADR-026).
 
-Acceptance: the project opens on 4.8, CI runs GDScript and C# tests, the existing demo still works, and a module can be added and wired in the inspector.
+Acceptance: the project opens on 4.8 .NET, CI runs GDScript and C# tests, the existing demo still works, a module can be declared and validated, and the 2D and 3D demos run from the same framework code. Inspector wiring is completed later (execution M1-05 and M7-01).
 
-## M0.5 — Baseline (1–2 weeks)
-- A stress scene with current units (`NavigationAgent3D`) at 100, 500, 1k, and 2k.
-- Timings measured separately for navigation, vision, selection, and rendering.
-- A reference unit workload and reference hardware recorded.
+## M0.5 — Baseline and budgets
+- A stress scene with current units (`NavigationAgent2D`/`NavigationAgent3D`) at 100, 500, 1k, and 2k.
+- Timings measured separately for navigation, vision, selection, physics, animation, rendering, memory, and managed allocations.
+- p50/p95/p99 for frame time and simulation tick.
+- A reference unit workload, reference hardware, and reference OS/driver recorded.
+- Confirm or revise the performance budgets in `10-performance-budgets.md`.
 
-Acceptance: a reproducible report exists, which every later milestone is compared against.
+Acceptance: a reproducible report exists and the approved metric values are recorded. Every later milestone is compared against it.
 
-## M1 — Navigation (6–8 weeks)
+## M1 — Navigation
 - A chunked `NavigationWorld` grid, baked in the editor from collision and navmesh, with per-chunk obstacle updates (ADR-017).
 - Navigation profiles, a cost field, Dijkstra, A*, flow fields, and a cache.
-- The existing navmesh path wrapped as `GodotNavigationBackend`.
+- The existing navmesh path wrapped as `GodotNavigationBackend`, with 2D and 3D adapters from day 0 (ADR-014).
 - Grid, flow-field, and path overlays in the editor.
-- Initial implementation in C#, classified as medium tier until M0.5 and M1 benchmarks show otherwise.
+- Initial implementation in C# so the data model and public API can be validated quickly. The known heavy kernels (grid queries, A*/Dijkstra, flow fields, spatial hash, steering, batch updates) are C++ targets and migrate in M4 regardless of profiling (ADR-001, ADR-026). C# is the interim phase, not the final tier.
+- Batch APIs for path and grid queries (ADR-009).
 
-Acceptance: individual units and groups cross obstacles and terrain costs in reproducible scenes, and are measured against the baseline.
+Acceptance: individual units and groups cross obstacles and terrain costs in reproducible 2D and 3D scenes, and are measured against the baseline and the approved budgets.
 
-## M2 — Movement and crowds (5–6 weeks)
+## M2 — Movement and crowds
 - A movement module with a steering pipeline, spatial hash, separation, and obstacle avoidance.
-- A formation module (slots and assignment) kept independent of navigation.
-- Debug overlays for steering and formations.
+- A formation module (slots and assignment) kept independent of navigation; formation logic is a C# medium-tier candidate.
+- 2D and 3D presentation adapters and debug overlays for steering and formations.
+- Profiling that confirms or changes the provisional tier choices (ADR-026).
 
-Acceptance: groups move robustly through choke points at 1k units, measured against the baseline.
+Acceptance: groups move robustly through choke points at 1k units in 2D and 3D, within the approved budgets.
 
-## M3 — Simulation world (6–8 weeks)
-*Was M4; it moves ahead of native code so that native work targets measured hot paths.*
+## M3 — Simulation world
+*Was M4; it moves ahead of the native migration so that native work targets measured hot paths.*
 - `SimulationWorld` in C#: `EntityId` storage, fixed tick, staged pipeline, double-buffered snapshots (ADR-008, ADR-019).
 - Batch commands, with selection, commands, vision, and the minimap reading from IDs.
-- Presentation adapters for 3D (MultiMesh) and 2D (ADR-014).
+- 2D and 3D presentation adapters (MultiMesh for both) (ADR-014).
 - Vision computed on the grid.
+- The tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it.
 
-Acceptance: 2k and 5k units in 3D and 2D demos, with a report against the reference hardware.
+Acceptance: 2k and 5k units in 2D and 3D demos, with a report against the reference hardware and the approved budgets.
 
-## M4 — Native core (6–8 weeks)
+## M4 — Native core
 *Was M3.*
-- CMake, godot-cpp, and GDExtension, with a Catch2 suite.
-- Migrate only the hot paths identified by profiling in M1–M3, most likely flow fields, the spatial hash, steering, and movement integration.
+- CMake, godot-cpp, and GDExtension, with a Catch2 suite (ADR-002, ADR-003).
+- Migrate the known heavy kernels first: grid queries, A*/Dijkstra, flow fields, spatial hash, steering/crowd, and batch movement.
+- Migrate any additional hot paths identified by profiling in M1–M3.
 - Equivalence tests between the C# and C++ backends.
-- Prebuilt binaries for Windows and Linux (ADR-022).
+- Per-platform native builds; release packaging for Windows, Linux, and macOS, plus console packaging through the engine's supported path (ADR-022), is completed in execution M7-04.
 
-Acceptance: the backends are equivalent within tolerance and show measured gains, with a 10k-unit report on the reference workload.
+Acceptance: the backends are equivalent within tolerance and show measured gains on the reference workload.
 
-## M5 — Adapt gameplay modules (5–7 weeks)
+## M5 — Gameplay modules
 - Port the existing combat, damage, vision, resources, construction, and minimap code to modules with in/outs and `EntityId`.
 - Add squads and abilities (needed for the genre references in 09 §4).
-- Assign each system a tier using 09 §1.
+- Assign each system a tier using 09 §1; record any migrations.
+- C# gameplay rules with C++ hot paths behind the same public API.
+- 2D and 3D demos for each adaptation.
 
-Acceptance: small genre demos, for example a base builder and a squad-based skirmish, built only from public modules.
+Acceptance: small genre demos, for example a base builder and a squad-based skirmish, built only from public modules and running in 2D and 3D.
 
-## M6 — Editor experience and release (5–7 weeks)
+## M6 — Editor experience and release
 - A debug dock, inspector plugins for definitions, validation warnings, and gizmos.
 - Documentation, tutorials, and an API reference.
 - A release pipeline and changelog, and a first `0.x` release on the Asset Library.
+- Desktop builds (Windows, Linux, macOS) and the console targets validated with the engine's console export path (ADR-022).
+- A performance report at 5k and 10k units on the reference workload.
 
-Acceptance: an external developer installs the addon and builds a prototype without reading its internals.
+Acceptance: an external developer installs the addon and builds a prototype without reading its internals, on desktop and at least one console target where engine support allows.
+
+## Cross-cutting
+Every milestone needs: tests, a benchmark compared with the baseline and the budgets in `10-performance-budgets.md`, editor support for what it adds, documentation, no undocumented breaking changes, and the existing demo passing as a regression.
 
 ## Later, optional
 - A graph editor for abilities and behaviours.
-- macOS binaries.
 - HPA* for large maps.
 - ORCA avoidance, if M2 shows a need.
 - Multiplayer (ADR-020).
-
-## Cross-cutting
-Every milestone needs: tests, a benchmark compared with the baseline, editor support for what it adds, documentation, and no undocumented breaking changes.

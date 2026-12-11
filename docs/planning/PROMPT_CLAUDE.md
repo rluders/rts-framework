@@ -18,7 +18,7 @@ This is a discovery, audit, and planning phase.
 - Do not create commits.
 - Do not use the target architecture as an excuse for a complete rewrite.
 
-You may run read-only commands, inspect Git history, and run existing tests or benchmarks when safe. You may create planning reports in a separate `planning/` directory only if doing so does not modify source code or project configuration. If an action might change the project, do not perform it.
+You may run read-only commands, inspect Git history, and run existing tests or benchmarks when safe. Create planning reports under `docs/planning/reports/` only; do not modify source code or project configuration. If an action might change the project, do not perform it.
 
 At the end, present the plan and wait for explicit approval before implementing anything.
 
@@ -29,8 +29,9 @@ Read every document in `docs/planning/plan/` before analyzing the repository.
 The product direction has already been established:
 
 - A generic RTS framework for the Godot community, not a framework exclusively for Crimson Paradox.
-- Three language tiers: C++20 for proven hot paths, C# for medium-cost logic, GDScript for light logic and editor glue (see `docs/planning/plan/09-language-tiers-and-extensibility.md`).
-- Godot 4.8 .NET; 2D and 3D; editor-first workflow; modules with reactive in/outs; multiplayer out of scope but kept open.
+- Three language tiers: GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation (see `docs/planning/plan/09-language-tiers-and-extensibility.md`). Known heavy systems are C++ targets; tier assignment is provisional until profiling against the budgets in `docs/planning/plan/10-performance-budgets.md`.
+- Godot 4.8 .NET; 2D and 3D from day 0; desktop and console targets only (no browser or mobile); editor-first workflow; modules with reactive in/outs; multiplayer out of scope but kept open.
+- Milestones are deliverable-based. Do not produce calendar estimates; judge progress by completed features, tests, benchmarks, and acceptance criteria.
 - Both individual and group navigation.
 - Experimental scale target of 5,000–10,000+ units.
 - Hybrid Node-based and data-oriented architecture.
@@ -46,24 +47,26 @@ Perform an evidence-based audit. Do not assume that the repository already match
 
 ### 3.1 Repository inventory
 Identify:
-- Godot version and language(s);
+- Godot version, .NET build, and language(s);
+- C# project/assembly layout and the `dotnet build` path;
 - actual directory organization;
 - addons, plugins, and dependencies;
 - relevant scenes, scripts, resources, and configuration;
 - naming conventions and architectural patterns;
 - tests, demos, examples, CI, and documentation;
+- desktop and console export paths, and any constraints on .NET or GDExtension;
 - repository state, branches, and relevant Git history, if available.
 
 ### 3.2 Current architecture map
 Describe the main modules and their responsibilities:
 - entities and components;
 - managers and registries;
-- commands and selection;
+- commands, selection, vision, and minimap;
 - movement;
 - navigation/pathfinding;
 - formations;
 - combat and gameplay;
-- rendering and presentation;
+- rendering and presentation in 2D and 3D;
 - editor integration and public API.
 
 For each relevant module, provide concrete file paths and dependency relationships. Build a textual dependency map; use Mermaid if helpful.
@@ -93,7 +96,7 @@ Do not claim a bottleneck exists merely because a pattern looks inefficient. Cla
 ### 3.4 Navigation and movement
 Specifically analyze:
 - current movement and pathfinding algorithms;
-- whether movement relies on Nodes, NavigationAgent, grids, raycasts, or custom logic;
+- whether movement relies on Nodes, NavigationAgent, grids, raycasts, or custom logic, in 2D and 3D;
 - how obstacles and terrain are represented;
 - how destinations are assigned and updated;
 - how units avoid one another;
@@ -111,24 +114,24 @@ Compare the current implementation with the proposed options:
 
 Do not force the adoption of every algorithm. Recommend only those that address identified use cases.
 
-### 3.5 Readiness for C++ and large-scale simulation
+### 3.5 Readiness for C#, C++, and large-scale simulation
 Determine:
-- which systems are candidates for migration;
-- which should remain in GDScript;
-- suitable boundaries between the GDScript API and Native Core;
-- which data should be processed in batches;
+- which systems are low-impact GDScript, medium-tier C#, or C++ targets;
+- which systems are known heavy computations and therefore C++ targets regardless of an interim implementation;
+- suitable boundaries between the GDScript, C#, and Native APIs;
+- which data should be processed in batches and how marshalling works;
 - Godot dependencies that would prevent an independent C++ core;
-- missing platform/build requirements;
-- whether existing benchmarks justify migration.
+- missing platform/build requirements, including .NET and console support;
+- whether existing benchmarks and the budgets in `docs/planning/plan/10-performance-budgets.md` justify migration.
 
-Do not recommend moving code to C++ simply as a preference. The rule is: measure first, migrate hot paths afterward.
+Do not recommend moving code to a more expensive tier as a preference. The rule is: profile against the budgets, then migrate.
 
 ## 4. Compare the current code with the target architecture
 
 For each area, use a matrix:
 
-| Area | Current state | Evidence (files/classes) | Gap | Risk | Recommendation |
-|---|---|---|---|---|---|
+| Area | Current state | Evidence (files/classes) | Proposed tier | Gap | Risk | Recommendation |
+|---|---|---|---|---|---|---|
 
 Use these status values:
 - **Aligned**: already meets the proposed direction.
@@ -148,13 +151,14 @@ The plan must:
 - avoid a big-bang rewrite;
 - prioritize a minimal architecture and working navigation;
 - introduce benchmarks before premature optimization;
-- keep GDScript as the initial implementation where that reduces risk;
+- use the tier policy in 09 §1: GDScript for low-impact logic, C# for medium-tier logic, C++ for high-cost systems;
+- treat known heavy systems as C++ targets even if an interim C# implementation validates the data model;
 - introduce C++ only after boundaries and tests are clear;
 - define public API compatibility and migration strategy;
 - identify task dependencies;
 - distinguish required, optional, and experimental work.
 
-Use the preliminary roadmap in `docs/planning/plan/06-roadmap-and-milestones.md` as a starting point, but revise the order and estimates based on the actual codebase. Explain every significant change.
+Use the preliminary roadmap in `docs/planning/plan/06-roadmap-and-milestones.md` as a starting point, but revise the order and deliverables based on the actual codebase. Do not add calendar estimates; express the plan as deliverables, dependencies, tests, and acceptance criteria. Explain every significant change.
 
 For each milestone, provide:
 - objective;
@@ -166,11 +170,12 @@ For each milestone, provide:
 - tests;
 - benchmarks, where applicable;
 - demonstrable acceptance criteria;
-- estimate as a range (optimistic/realistic), including assumptions.
+- required tests and benchmarks;
+- dependencies and blockers (no calendar estimates).
 
 ## 6. Required deliverables
 
-Produce the following documents:
+Create the reports under `docs/planning/reports/`. Produce the following documents:
 
 ### A. `AUDIT_REPORT.md`
 - executive summary;
@@ -179,17 +184,18 @@ Produce the following documents:
 - dependency map;
 - technical findings with evidence;
 - navigation/movement analysis;
-- C++ readiness analysis;
+- C#, C++, and large-scale simulation readiness analysis;
+- 2D/3D parity and desktop/console constraints;
 - risks and technical debt.
 
 ### B. `ARCHITECTURE_GAP_ANALYSIS.md`
-A complete matrix comparing the current architecture with the target architecture. Every conclusion must point to concrete files and symbols.
+A complete matrix comparing the current architecture with the target architecture. Every conclusion must point to concrete files and symbols, and each system gets a proposed tier (GDScript, C#, or C++).
 
 ### C. `EVOLUTION_PLAN.md`
-Incremental roadmap, milestones, dependencies, estimates, and acceptance criteria.
+Incremental roadmap, milestones, dependencies, tests, and acceptance criteria. No calendar estimates.
 
 ### D. `PROPOSED_TARGET_STRUCTURE.md`
-Recommended directory structure, adjusted to what makes sense after the audit. Mark each part as:
+Recommended directory structure, adjusted to what makes sense after the audit and aligned with ADR-024. Mark each part as:
 - keep;
 - adapt;
 - create;
@@ -208,14 +214,18 @@ A benchmark plan for 100, 500, 1,000, 2,000, 5,000, and 10,000 units, where appl
 - memory;
 - navigation cost;
 - movement cost;
-- rendering cost measured separately from simulation cost.
+- rendering cost measured separately from simulation cost;
+- physics, animation, memory, and managed allocations/GC;
+- desktop and console targets.
 
-Do not invent benchmark results. If no executable benchmark exists, specify how to create one.
+Use the budgets in `docs/planning/plan/10-performance-budgets.md`; propose explicit acceptable values where they are missing. Do not invent benchmark results. If no executable benchmark exists, specify how to create one.
 
 ### F. `OPEN_QUESTIONS_AND_ADRS.md`
 - decisions that can be made now;
 - decisions that depend on benchmarks;
 - decisions that depend on unknown requirements;
+- tier assignments and their expected migration path;
+- console support constraints;
 - suggested ADRs, including context, options, trade-offs, and recommendation.
 
 ## 7. Quality bar
@@ -232,6 +242,9 @@ Do not invent benchmark results. If no executable benchmark exists, specify how 
 - Do not recommend multithreading before defining data ownership, synchronization, and safe boundaries.
 - Do not confuse a fixed timestep with determinism.
 - Do not treat GDExtension as an automatic solution to every performance problem.
+- Do not propose calendar estimates.
+- Validate .NET and console support instead of assuming it.
+- Compare GDScript, C#, and C++ when recommending a migration.
 
 ## 8. Final response format
 
@@ -240,7 +253,7 @@ When finished, present:
 2. the five most important risks;
 3. what should be preserved from the current codebase;
 4. the first three recommended deliverables;
-5. revised overall estimate;
+5. revised milestone list and remaining tasks (no calendar estimates);
 6. list of generated documents;
 7. genuinely blocking questions, if any.
 

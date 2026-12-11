@@ -41,6 +41,8 @@ Player Input
 
 Separate input from validation and execution. This supports AI, replay, future multiplayer, and testing without assuming all of them will be implemented immediately.
 
+Selection, commands, and the camera support both `Node2D` and `Node3D` from day 0 (ADR-014). Units are still addressed by `EntityId` (ADR-016), so the same command path works for Node-based and data-oriented units.
+
 ## Events
 
 Distinguish:
@@ -69,7 +71,7 @@ Conceptual backends:
 
 Introduce interfaces when there is more than one real implementation or a clear extension requirement.
 
-Each module declares its inputs, outputs, dependencies, and backends. Modules are wired in the editor through signals and `EventChannel` Resources, and users add custom events by subclassing (see 09 §2–3). Selection and commands address units by `EntityId` (ADR-016).
+Each module declares its inputs, outputs, dependencies, and backends. Modules are wired in the editor through signals and `EventChannel` Resources, and users add custom events by subclassing (see 09 §2–3). Selection and commands address units by `EntityId` (ADR-016). Each system is assigned a tier under 09 §1: gameplay rules in C#, heavy computation in C++, and only low-impact glue in GDScript.
 
 ## Developer Experience
 
@@ -89,7 +91,8 @@ Debugging tools are part of the product:
 - spatial queries;
 - path recalculations;
 - Flow Field cache hit ratio;
-- scenario recording/replay.
+- scenario recording/replay;
+- the same tools on desktop and, where the platform permits, on console.
 
 ## Documentation and demos
 
@@ -101,4 +104,4 @@ Progressive demos:
 - Large Army;
 - Massive Simulation.
 
-Each demo should demonstrate a use case and include reproducible instructions.
+Each demo should demonstrate a use case and include reproducible instructions. Demos that can run in both dimensions ship a 2D and a 3D variant; parity is part of the acceptance criteria (ADR-014).

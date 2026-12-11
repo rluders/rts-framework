@@ -1,37 +1,41 @@
 # 09 — Language Tiers, Editor Workflow, and Extensibility
 
-Decisions taken on 2026-12-11 that resolve the open questions in `REVIEW.md`. The ADRs are in `08-architecture-decisions.md`.
+Decisions taken on 2026-12-11 that resolve the open questions in `REVIEW.md`. The ADRs are in `08-architecture-decisions.md`; the budgets that decide tier changes are in `10-performance-budgets.md`.
 
 ## 1. Three language tiers
 
 | Tier | Language | Goes here when | Examples |
 |---|---|---|---|
-| Hot | C++20 (GDExtension) | Per-entity work every tick, at 1k+ entities, that is proven hot by profiling | grid and flow-field queries, A*/Dijkstra, spatial hash, steering/crowd, batched movement integration, grid vision |
-| Medium | C# (.NET) | Per-tick work over aggregates, or per-event work with real logic, that is not proven hot | AI decisions, ability and damage resolution, targeting rules, production and build queues, squad logic, command validation, resource economy |
+| Hot | C++20 (GDExtension) | Per-entity work every tick at 1k+ entities, or any computation expected to dominate the tick: grid/navigation queries, pathfinding, flow fields, spatial indexing, crowd/steering, batched movement, grid vision | grid and flow-field queries, A*/Dijkstra, spatial hash, steering/crowd, batched movement integration, grid vision |
+| Medium | C# (.NET) | Per-tick work over aggregates, or per-event work with real logic, or gameplay rules that benefit from static typing; not known to be a heavy computation | AI decisions, ability and damage resolution, targeting rules, production and build queues, squad logic, command validation, resource economy, formations |
 | Light | GDScript | Per-user-action or per-event glue, editor-facing code, and configuration | controllers, input, selection UI, camera, editor plugins, demos, signal wiring, simple components |
 
 ### How to classify a system
 
-Estimate its cost as **calls per second × work per call** at the target scale. Then:
+Estimate its cost as **calls per second × work per call** at the target scale, then:
 
-1. **Light:** it runs on user actions or rare events, or it is editor and tooling code.
-2. **Medium:** it runs every tick but over groups or aggregates, or per entity at under about 500 entities, or it holds complex rules that benefit from static typing.
-3. **Hot:** it runs per entity every tick and the profiler shows it costs more than about 10% of the tick budget at the reference scale.
+1. **Hot:** it is a known heavy computation (grid, pathfinding, flow field, spatial index, crowd, batch update, grid vision), or profiling against `10-performance-budgets.md` shows it dominates the tick. Known heavy systems are C++ targets; an interim C# or GDScript implementation is allowed only to validate the data model and public API, not as the final tier.
+2. **Medium:** it runs every tick over groups or aggregates, or per entity at a moderate scale, or holds complex gameplay rules that benefit from static typing.
+3. **Light:** it runs on user actions or rare events, or it is editor and tooling code.
 
-Promotion between tiers needs a benchmark (light to medium, or medium to hot). Demotion is allowed whenever a simpler tier is fast enough.
+C# is also the right tier when a module benefits from .NET libraries or static typing, but its external dependencies must work on every target platform, including consoles. Validate them in M0 rather than assuming they are portable.
+
+Promotion to a more expensive tier requires a measured budget miss. Demotion is allowed whenever a cheaper tier meets the budget. Every migration needs an equivalence test.
 
 ### Rules for crossing tiers
 
 - Every crossing between tiers goes through Variant marshalling. Cross in batches (packed arrays or buffers), never once per entity per frame.
-- The C++ core has no Godot types in its domain layer. The GDExtension adapter exposes it as Godot classes, so C# and GDScript call it the same way.
+- The C++ core has no Godot types in its domain layer, including math types. It uses its own `Vec2`/`Vec3` and containers; the GDExtension adapter converts at the boundary.
+- The GDExtension adapter exposes the core as Godot classes, so C# and GDScript call it the same way.
 - C# and GDScript talk through Nodes, Resources, and signals, never through each other's types. That keeps every public API usable from both.
 
 ### Consequences to accept
 
-- **The framework requires the .NET (mono) build of Godot.** Users on the standard build can't use it.
-- **Web export is limited with C#.** Verify 4.8 support before promising web as a target.
-- **Three toolchains in CI:** the Godot export, `dotnet build`, and CMake with godot-cpp for each platform.
-- **Mitigation:** keep the C# tier in separate assemblies per module, so a game only pulls in the modules it uses.
+- **The framework requires the .NET build of Godot.** Users on the standard build can't use it.
+- **Browser and mobile are out of scope.** The targets are desktop (Windows, Linux, macOS) and consoles.
+- **Console support is a gating risk.** Godot's console export path and per-console .NET/GDExtension support must be validated before committing to a console target (ADR-022).
+- **Three toolchains in CI:** the Godot export, `dotnet build`, and CMake with godot-cpp for each supported platform.
+- **Mitigation:** keep the C# tier in separate assemblies per module, so a game only pulls in the modules it uses. Validate the multi-assembly build and export path in M0.
 
 ## 2. Editor-first, visual workflow
 
@@ -69,13 +73,13 @@ The extension points are judged by whether these game styles can be built as mod
 
 These are design references for mechanics only. The framework ships no assets, names, or content from them.
 
-## 5. 2D and 3D
+## 5. 2D and 3D from day 0
 
 - The simulation is dimension-agnostic: positions on a 2D navigation plane (x, y), plus an optional height for 3D.
 - Navigation and vision grids are 2D in both modes.
 - Presentation adapters map simulation state to `Node2D` or `Node3D`, with MultiMesh available for both.
 - Godot has no common base class for `Node2D` and `Node3D`, so components must not assume either. They talk to their entity through a small spatial adapter (`get_sim_position()`, `set_sim_position()`, and so on).
-- The existing 3D code stays as the 3D adapter. The 2D adapter and a 2D demo are added later.
+- Both adapters and both demos are part of M0/M1. The existing 3D code becomes the 3D adapter; the 2D adapter is built alongside it. Parity is a requirement, not a later add-on.
 
 ## 6. Multiplayer: out of scope, kept open
 

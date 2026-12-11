@@ -1,11 +1,11 @@
 # 02 — Target Architecture
 
-> Updated 2026-12-11: there are now three language tiers (09 §1), and the directory layout follows ADR-024. The tree at the end of this file is superseded by ADR-024.
+> Updated 2026-12-11: three language tiers (09 §1), 2D and 3D from day 0 (ADR-014), and the directory layout from ADR-024. The tree below is the reference layout.
 
 ## Conceptual layers
 
-### 1. Game Integration — GDScript (light tier); gameplay rules in C# (medium tier)
-Integration with the game and Godot:
+### 1. Game Integration — GDScript (light tier) and C# (medium tier)
+Integration with the game and Godot; gameplay rules live in C#:
 - controllers;
 - selection and input;
 - commands;
@@ -28,7 +28,7 @@ Domain systems:
 Modules should be independent wherever practical and selectable according to each game's needs.
 
 ### 3. Native Core — C++20
-Performance-critical paths and batch processing:
+Performance-critical paths and batch processing. Known heavy kernels (grid/flow-field navigation, A*/Dijkstra, spatial hash, steering/crowd, batch updates) start in this tier (09 §1):
 - grid and navigation queries;
 - A*, Dijkstra, and Flow Fields;
 - spatial index;
@@ -53,7 +53,7 @@ Do not convert every object into a data-oriented entity.
 
 - Nodes: special units, heroes, interactive buildings, complex-behavior entities, and scene integration.
 - Data-oriented: large homogeneous populations with frequent updates.
-- Presentation: visual representation decoupled from simulation.
+- Presentation: visual representation decoupled from simulation, with adapters for `Node2D` and `Node3D` from day 0 (ADR-014).
 
 Choose by entity profile/backend rather than enforcing one global rule.
 
@@ -97,8 +97,7 @@ rts-framework/
 │   ├── plugin.cfg
 │   ├── core/
 │   ├── entities/
-│   ├── components/
-│   ├── systems/
+│   ├── features/
 │   │   ├── navigation/
 │   │   ├── movement/
 │   │   ├── formation/
@@ -107,7 +106,11 @@ rts-framework/
 │   │   ├── resource/
 │   │   ├── construction/
 │   │   └── simulation/
+│   ├── dotnet/
+│   │   └── <module>/
 │   ├── presentation/
+│   │   ├── 2d/
+│   │   └── 3d/
 │   ├── debug/
 │   └── editor/
 ├── native/
@@ -119,7 +122,9 @@ rts-framework/
 ├── tests/
 ├── benchmarks/
 ├── demo/
+│   ├── 2d/
+│   └── 3d/
 └── docs/
 ```
 
-The audit must determine which parts are actually necessary and how they fit into the existing structure.
+The audit maps this reference onto the existing `features/<module>/` tree; it does not create the directories.

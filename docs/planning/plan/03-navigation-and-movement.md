@@ -1,5 +1,7 @@
 # 03 — Navigation, Movement, and Crowd
 
+The known heavy navigation systems are C++ targets: grid and flow-field queries, A*/Dijkstra, spatial hash, steering/crowd, and batched updates (09 §1, ADR-026). C# and GDScript provide orchestration, configuration, and editor/backend adapters.
+
 ## Navigation is a set of strategies
 
 There is no single algorithm suitable for every use case.
@@ -10,7 +12,7 @@ There is no single algorithm suitable for every use case.
 - HPA*: hierarchical planning on large maps.
 - Theta*: an alternative for paths less constrained by a grid, when the model supports it.
 - JPS: a possible optimization for suitable uniform grids.
-- Godot NavigationServer3D: native navmesh integration when appropriate.
+- Godot NavigationServer2D/3D: native navmesh integration when appropriate.
 
 The audit must identify what the project already implements and select algorithms based on use cases.
 
@@ -37,6 +39,10 @@ A grid cell may contain:
 
 The concrete representation must fit the game; do not introduce it without a clear need.
 
+## 2D and 3D
+
+The grid is 2D in both modes; 3D adds elevation as cell data. The navmesh backend uses `NavigationServer2D` for 2D and `NavigationServer3D` for 3D. Both are supported from day 0 (ADR-014), and navigation profiles, costs, and debug overlays behave the same way in both.
+
 ## Navigation Profiles
 
 Configurable profiles, for example:
@@ -59,7 +65,7 @@ Components:
 4. Cache: reuse by destination, profile, and relevant map revision.
 5. Scheduler: batched/asynchronous computation where needed.
 
-The cache should have a memory policy and localized invalidation. Avoid invalidating the entire map when only a small region changes, if the data model allows it.
+The cache should have a memory policy and localized invalidation. Avoid invalidating the entire map when only a small region changes.
 
 Conceptual key:
 
@@ -67,12 +73,13 @@ Conceptual key:
 struct FlowFieldKey {
     uint64_t destination_id;
     uint32_t navigation_profile_id;
-    uint32_t map_revision;
     uint32_t movement_layer_id;
+    uint32_t map_revision;
+    uint32_t chunk_revision;   // invalidate locally, not the whole map
 };
 ```
 
-A more refined implementation may version chunks or regions to reduce unnecessary invalidation.
+`chunk_revision` is the normal invalidation path; `map_revision` changes only for global events such as a new map or a layout-wide rebuild.
 
 ## Navigation levels
 
@@ -120,7 +127,7 @@ Naive pairwise searches grow quadratically. Evaluate the index with dense, spars
 
 RVO/ORCA can be useful, but should not automatically be applied to every unit. Evaluate cost, visual quality, and congestion scenarios.
 
-Godot NavigationAgent3D may remain a backend for special units or smaller populations. Do not assume it is suitable for thousands of agents without benchmarking.
+Godot `NavigationAgent2D`/`NavigationAgent3D` may remain a backend for special units or smaller populations. Do not assume it is suitable for thousands of agents without benchmarking against the budgets in `10-performance-budgets.md`.
 
 ## Formations
 

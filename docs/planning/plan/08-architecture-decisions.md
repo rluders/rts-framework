@@ -4,15 +4,15 @@ Status key: **Accepted** means decided; **Provisional** means decided now but to
 Decisions from 2026-12-11 come from the project owner. Where the owner delegated a choice, the reasoning is given. Details are in `09-language-tiers-and-extensibility.md`.
 
 ## ADR-001 — Three-tier language architecture (Accepted, revised)
-C++20 for hot paths, C# for medium-cost logic, GDScript for light logic and editor glue. The classification rules are in 09 §1.
-*Why:* it matches each workload's cost to the cheapest tier that is fast enough. C# gives static typing and roughly native speed for gameplay rules without CMake overhead.
-*Consequence:* the framework requires the .NET (mono) build of Godot, and web export is limited.
+GDScript for low-impact logic and editor glue, C# for medium-cost gameplay logic, C++20 for high-cost systems and mass computation. The classification rules are in 09 §1, and the budgets that govern tier changes are in `10-performance-budgets.md`.
+*Why:* it matches each workload's cost to the cheapest tier that meets the budget. C# gives static typing and good performance for gameplay rules without the C++ build chain; C++ is reserved for work expected to dominate the tick.
+*Consequence:* the framework requires the .NET build of Godot. Browser and mobile are out of scope; consoles require the engine's console export path and per-console .NET/GDExtension validation. Known heavy systems (grid/flow-field navigation, A*/Dijkstra, spatial hash, steering/crowd, batch movement) are C++ targets; an interim C# implementation is only for validating the data model and API.
 
 ## ADR-002 — GDExtension for native code (Accepted)
 Use GDExtension with godot-cpp. Use a custom engine module only with a concrete requirement that GDExtension can't meet.
 
 ## ADR-003 — Independent native core (Accepted)
-The C++ domain library has no Godot types. GDExtension is a thin adapter, exposed as Godot classes so C# and GDScript use the same API.
+The C++ domain library has no Godot types, including math types. It uses its own `Vec2`/`Vec3` and containers; godot-cpp headers stay in the GDExtension adapter. The adapter converts types, exposed as Godot classes so C# and GDScript use the same API.
 
 ## ADR-004 — Node-based and data-oriented entities (Accepted)
 Nodes for heroes, buildings, and special units; data-oriented storage for large homogeneous populations. Both are addressed by `EntityId` (ADR-016).
@@ -45,8 +45,8 @@ Each module declares its inputs (commands and events), outputs (signals and even
 ## ADR-013 — Editor-first workflow (Accepted)
 Configure through custom nodes, inspector exports, Resource definitions, signals, and `EventChannel` resources. Debug overlays and gizmos are part of the product. A custom graph editor is optional and comes later (09 §2).
 
-## ADR-014 — 2D and 3D support (Accepted)
-The simulation runs on a 2D navigation plane with optional height. Presentation and spatial adapters exist for both `Node2D` and `Node3D` (09 §5). The current 3D code becomes the 3D adapter.
+## ADR-014 — 2D and 3D support (Accepted, revised)
+2D and 3D are supported from day 0. The simulation runs on a 2D navigation plane with optional height. Presentation and spatial adapters exist for both `Node2D` and `Node3D` (09 §5). The existing 3D code becomes the 3D adapter; the 2D adapter and demo are built alongside it in M0/M1, not later.
 
 ## ADR-015 — Godot version policy (Accepted)
 Pin Godot **4.8 (.NET)**. Upgrade `project.godot` and the CI image in M0. Support one Godot minor version at a time, and move to a new one deliberately, because godot-cpp is tied to the minor version.
@@ -71,17 +71,22 @@ Double-buffered packed arrays per field (positions, rotations, states, and so on
 ## ADR-021 — Testing (Accepted, delegated)
 **GdUnit4** for GDScript and C#. It supports both languages and runs headless in CI. **Catch2** for the C++ core. Check that GdUnit4 supports 4.8 in M0.
 
-## ADR-022 — Platforms and distribution (Accepted, delegated)
-Windows and Linux x86_64 first, matching the existing export presets and the owner's machine. macOS comes after M3. Web is unsupported while the C# tier exists. Prebuilt GDExtension binaries ship per platform in releases.
+## ADR-022 — Platforms and distribution (Accepted, revised)
+Targets are desktop (Windows, Linux, macOS) and consoles. Browser and mobile are explicitly out of scope. Desktop is the primary development and CI target; console support depends on Godot's console export path and on per-console .NET/GDExtension support, which must be validated before a console is committed. Prebuilt GDExtension binaries ship per supported platform; console packaging follows the engine and vendor path.
 
 ## ADR-023 — Versioning and public API (Accepted, delegated)
 SemVer, with `0.x` until 1.0, where breaking changes are allowed in minor versions but listed in the changelog. Public surface: documented nodes, Resources, signals, `EventChannel`s, and module registry APIs. Everything else is internal.
 
 ## ADR-024 — Repository layout (Accepted, delegated)
-Extend the existing `addons/rts_framework/features/<module>/` layout rather than adding the parallel `components/` and `systems/` trees from 02. Native code goes in `native/` (core and extension), C# modules in `addons/rts_framework/dotnet/<module>/`, and tests and benchmarks at the top level.
+Extend the existing `addons/rts_framework/features/<module>/` layout rather than adding the parallel `components/` and `systems/` trees. Native code goes in `native/` (core and extension), C# modules in `addons/rts_framework/dotnet/<module>/`, and tests and benchmarks at the top level. Validate the multi-assembly C# build and export path in M0.
 
 ## ADR-025 — License (Accepted, delegated)
 Keep MIT, as in the existing `LICENSE` files. Third-party code must be MIT-compatible.
 
+## ADR-026 — Performance budgets and tier promotion (Accepted)
+Acceptable metrics are explicit and versioned in `10-performance-budgets.md`. Tier assignment is provisional until the system is measured against those budgets. Promotion to a more expensive tier requires a measured budget miss; demotion is allowed when a cheaper tier meets the budget. Known heavy systems (grid/navigation, pathfinding, flow fields, spatial hash, steering/crowd, batch movement, grid vision) are C++ targets.
+*Why:* profiling decides where code lives, not intuition, and every migration has a before/after benchmark and an equivalence test.
+*Consequence:* M0.5 records the approved values; every later milestone reports against them.
+
 ## Open decisions
-None blocking. ADRs marked Provisional are re-checked at the benchmark named in each.
+None blocking. ADRs marked Provisional are re-checked at the benchmark named in each, and the values in `10-performance-budgets.md` are confirmed at M0.5.

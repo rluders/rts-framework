@@ -7,8 +7,8 @@ Reference stack:
 - CMake;
 - godot-cpp;
 - GDExtension;
-- Catch2 or GoogleTest;
-- Godot integration tests (GUT/GdUnit4, depending on compatibility);
+- Catch2;
+- GdUnit4 for GDScript and C# integration tests;
 - CI for supported platforms.
 
 Prefer GDExtension over a custom engine module for distribution. Consider a custom module only when a concrete requirement cannot be met by GDExtension.
@@ -21,20 +21,21 @@ native/
 └── godot_extension/   # GDExtension adapter
 ```
 
-The core should avoid dependencies on Node, SceneTree, Resource, and Object. The adapter converts types and exposes a safe API to Godot.
+The core should avoid dependencies on Node, SceneTree, Resource, and Object. It also uses its own math and container types (`Vec2`, `Vec3`, and so on); godot-cpp headers stay in the adapter. The adapter converts types and exposes a safe API to Godot.
 
 ## Migration candidates
 
-Potential hot paths:
+Definite C++ targets (09 §1). These are heavy computations and are expected to dominate the tick:
 - NavigationGrid;
 - Dijkstra;
 - A*;
 - Flow Field;
 - Spatial Hash;
 - Steering/Crowd;
-- mass unit updates.
+- mass unit updates and batched movement.
 
-Medium tier, in C# (see 09 §1): AI, ability and damage resolution, targeting, production queues, squad logic, command validation, and the first `SimulationWorld`.
+Medium tier, in C#:
+- AI, ability and damage resolution, targeting, production queues, squad logic, command validation, and the first `SimulationWorld` facade and gameplay orchestration.
 
 Light tier, kept in GDScript:
 - RTSController;
@@ -44,17 +45,19 @@ Light tier, kept in GDScript:
 - high-level API;
 - scene/editor integration.
 
-The final order depends on the audit and profiling.
+The `SimulationWorld` tick loop and storage move to C++ if the budgets in `10-performance-budgets.md` require it. The final tier of every other system is decided by profiling (ADR-026), not by intuition.
 
 ## Data-oriented simulation
 
 Conceptual SoA model:
 
 ```cpp
+struct Vec3 { float x, y, z; };
+
 struct UnitStorage {
-    std::vector<Vector3> positions;
-    std::vector<Vector3> velocities;
-    std::vector<Vector3> desired_velocities;
+    std::vector<Vec3> positions;
+    std::vector<Vec3> velocities;
+    std::vector<Vec3> desired_velocities;
     std::vector<float> speeds;
     std::vector<float> accelerations;
     std::vector<uint32_t> flags;
@@ -102,7 +105,7 @@ Workers must not access SceneTree directly. Godot integration should happen at s
 Simulation and presentation are separate systems.
 
 For large populations, evaluate:
-- MultiMeshInstance3D;
+- MultiMeshInstance2D/3D;
 - instancing;
 - LOD;
 - culling;
@@ -110,8 +113,8 @@ For large populations, evaluate:
 - reduced visual update frequency;
 - different visual representations by distance/visibility.
 
-Simulation should not depend on every unit having a Node3D and full animation.
+Simulation should not depend on every unit having a `Node2D`/`Node3D` and full animation.
 
 ## Benchmark before migration
 
-Compare C# and C++ using the same workload and without mixing rendering cost with simulation cost. Measure latency distributions, not only averages.
+Compare GDScript, C#, and C++ using the same workload and without mixing rendering cost with simulation cost. Record p50/p95/p99 against the approved budgets in `10-performance-budgets.md`; do not decide a migration from averages alone.

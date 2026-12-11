@@ -1,6 +1,6 @@
 # Initial Review of the Planning Package
 
-> **Status (2026-12-11):** the owner answered the open questions. The decisions are recorded in `plan/08-architecture-decisions.md` (ADR-001 to ADR-025) and `plan/09-language-tiers-and-extensibility.md`, and the roadmap in `plan/06` is revised. The review below is kept as written.
+> **Status (2026-12-11, revised):** the owner answered the open questions and then set the remaining scope: milestones are deliverable-based (no calendar estimates), targets are desktop and consoles only (no browser or mobile), 2D and 3D are day-0 requirements, GDScript is for low-impact logic, C# for medium-tier logic, and C++ for high-cost systems. The decisions are in `plan/08` (ADR-001 to ADR-026), `plan/09`, `plan/10`, and the revised `plan/06`. The review below is kept as the historical first pass; the resolution table at the end maps each finding to its outcome.
 
 Scope: a review of the plan documents, checked against the current repository (`main` @ `b366628`). This is not the full audit that `PROMPT_CLAUDE.md` asks for. Godot was not run.
 
@@ -53,3 +53,25 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 - Change M5 to **"Adapt existing gameplay systems"**, scoped by what exists today.
 - Pin the Godot version and fix the CI image as part of M0.
 - Cut `PROMPT_CLAUDE.md`'s six deliverables to three for the first pass (audit with gap matrix, evolution plan, benchmark strategy). Fold the ADRs and target structure into the plan.
+
+## Resolution map
+
+| Review item | Outcome |
+|---|---|
+| Engine version is not pinned | ADR-015 pins Godot 4.8 .NET; M0 aligns the project and CI. |
+| C# is never considered | ADR-001 and 09 §1 define the three tiers; C# is the medium tier. |
+| Target structure conflicts with the repo | ADR-024 extends `features/<module>/`; 02 now uses the ADR-024 tree. |
+| 2D vs 3D is listed as open | ADR-014: 2D and 3D from day 0. |
+| M5 reads like new work | M5 now explicitly adapts existing systems and adds squads/abilities. |
+| Roadmap order is reversed | Baseline, then navigation/movement/simulation, then native migration of measured hot paths. |
+| Prompt forbids commits while producing files | The audit phase still forbids commits; reports now go to `docs/planning/reports/`. |
+| Units without Nodes have no interface | ADR-016: `EntityId` and spatial queries for selection, commands, vision, and minimap. |
+| No baseline for the current navigation backend | M0.5 baseline with explicit budgets in plan/10. |
+| Navmesh and grid authoring are undefined | ADR-017: chunked grid baked from collision/navmesh; navmesh stays a backend. |
+| 10k target has no reference workload or hardware | plan/10 defines workload, scales, metrics, and provisional budgets. |
+| Determinism and multiplayer are deferred too long | ADR-020: out of scope for now, kept open. |
+| Test framework is missing | ADR-021: GdUnit4 for GDScript/C# and Catch2 for C++. |
+| API compatibility is undefined | ADR-023: `0.x` SemVer and a declared public surface. |
+| 30-week estimate is optimistic | Calendar estimates removed; milestones are deliverable-based. |
+| Six deliverables are too many for the first pass | Kept six; the owner prefers a complete first audit. |
+| Browser and mobile support | ADR-022: desktop and consoles only; no browser or mobile. |
