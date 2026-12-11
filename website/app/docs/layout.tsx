@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import { source } from '@/lib/source';
+import { DocumentationLayout } from '@/components/documentation-layout';
 
-export default function DocumentationLayout({ children }: { children: ReactNode }) {
-  return <DocsLayout tree={source.pageTree}>{children}</DocsLayout>;
+export default function LegacyDocumentationLayout({ children }: { children: ReactNode }) {
+  return <DocumentationLayout lang="en">{children}</DocumentationLayout>;
 }

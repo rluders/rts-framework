@@ -1,5 +1,5 @@
 {
-  "name": "rts-framework-docs",
+  "name": "cohors-docs",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -12,10 +12,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fumadocs/changelog": "^0.1.0",
+    "@fumadocs/language": "^0.2.22",
     "@tailwindcss/postcss": "4.3.5",
     "fumadocs-core": "16.20.4",
     "fumadocs-mdx": "16.1.2",
     "fumadocs-ui": "16.20.4",
+    "mermaid": "^12.4.1",
     "next": "16.5.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",

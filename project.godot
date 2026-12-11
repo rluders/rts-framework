@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="RTS Framework"
+config/name="Cohors"
 run/main_scene="uid://c4by2q2g1r3em"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"
@@ -27,7 +27,7 @@ window/size/viewport_height=1080
 
 [dotnet]
 
-project/assembly_name="RTS Framework"
+project/assembly_name="Cohors"
 
 [editor_plugins]
 

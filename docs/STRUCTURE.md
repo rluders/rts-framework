@@ -1,8 +1,8 @@
-# RTS Framework - Addon Structure
+# Cohors - Addon Structure
 
 ## Introduction
 
-This document explains the structure of the RTS Framework addon, detailing how features, assets, and scripts are organized to maintain modularity, reusability, and scalability.
+This document explains the structure of the Cohors addon, detailing how features, assets, and scripts are organized to maintain modularity, reusability, and scalability.
 
 ## Directory Structure
 

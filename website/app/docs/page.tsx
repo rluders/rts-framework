@@ -1,32 +1,20 @@
 import Link from 'next/link';
-import { source } from '@/lib/source';
 
-export default function DocumentationIndex() {
-  const pages = source.getPages();
-
+export default function LegacyDocumentationIndex() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Documentation</h1>
-      <p className="mt-3 text-fd-muted-foreground">
-        Browse the framework guides and reference pages maintained in the repository.
+    <main className="mx-auto max-w-3xl px-6 py-12 md:py-16">
+      <h1 className="text-4xl font-bold tracking-tight">Cohors documentation</h1>
+      <p className="mt-4 text-lg leading-8 text-fd-muted-foreground">
+        Documentation is now available in English and Brazilian Portuguese.
       </p>
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-        {pages.map((page) => (
-          <li key={page.url}>
-            <Link
-              className="block rounded-lg border border-fd-border bg-fd-card p-4 transition-colors hover:border-fd-primary"
-              href={page.url}
-            >
-              <span className="font-medium">{page.data.title}</span>
-              {page.data.description && (
-                <span className="mt-1 block text-sm text-fd-muted-foreground">
-                  {page.data.description}
-                </span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8 flex flex-wrap gap-4">
+        <Link className="font-semibold text-blue-700 underline dark:text-blue-300" href="/en/docs">
+          English
+        </Link>
+        <Link className="font-semibold text-blue-700 underline dark:text-blue-300" href="/pt-br/docs">
+          Português (Brasil)
+        </Link>
+      </div>
     </main>
   );
 }

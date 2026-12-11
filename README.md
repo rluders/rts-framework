@@ -1,14 +1,32 @@
-# RTS Game Framework
+<div align="center">
+  <img src="https://raw.githubusercontent.com/rluders/cohors/main/.github/hero.png" alt="COHORS — Real-Time Strategy Framework" width="100%">
+  <h1>Cohors</h1>
+  <p>A modular, open-source Real-Time Strategy Framework for Godot 4.</p>
+  <p>
+    <a href="https://godotengine.org/"><img src="https://img.shields.io/badge/Godot-4.4-478CBF?logo=godotengine&logoColor=white" alt="Godot 4.4"></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg" alt="MIT License"></a>
+    <a href="https://github.com/rluders/cohors/actions/workflows/website-pages.yml"><img src="https://github.com/rluders/cohors/actions/workflows/website-pages.yml/badge.svg" alt="Website deployment"></a>
+    <a href="https://github.com/rluders/cohors/issues"><img src="https://img.shields.io/github/issues/rluders/cohors?label=issues" alt="GitHub issues"></a>
+    <a href="https://github.com/rluders/cohors"><img src="https://img.shields.io/github/stars/rluders/cohors?style=social" alt="GitHub stars"></a>
+  </p>
+  <p>
+    <a href="https://rluders.github.io/cohors/"><strong>Explore the documentation →</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#installation">Get started</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/rluders/cohors/issues">Report an issue</a>
+  </p>
+</div>
 
-> [!CAUTION]  
-> This project is a **Work in Progress (WIP)** and is not intended for production use.  
-> Features may be incomplete, and unexpected bugs or performance issues are likely to occur.  
-> Before diving in, we strongly recommend checking the **Issues** tab to understand the current state of development and known limitations.  
-> Use this framework for experimentation, learning, and fun, but please don’t expect a fully polished or optimized experience.
+> [!CAUTION]
+> This project is a **Work in Progress (WIP)** and is not intended for production use.
+> Features may be incomplete, and unexpected bugs or performance issues are likely.
+> Check the [open issues](https://github.com/rluders/cohors/issues) for known limitations.
+> Use this framework for experimentation, learning, and fun—not as a fully polished or optimized product.
 
 ## Introduction
 
-**RTS Game Framework** is a modular and extensible architecture designed for creating Real-Time Strategy (RTS) games in Godot 4. This framework is built with flexibility in mind, leveraging reusable components, a robust state system, and clean separation of responsibilities to facilitate efficient game development.
+**Cohors** is a modular, open-source Real-Time Strategy Framework for Godot 4. It is built for flexibility, using reusable components, a state system, and clear separation of responsibilities to support efficient game development.
 
 ## Overview
 
@@ -18,31 +36,31 @@ This framework is organized into several key systems and modules, each designed 
 
 Core systems provide the foundational logic and structure for the game. These systems interact with each other to coordinate high-level gameplay.
 
-[Read more](./docs/core/README.md)
+[Read more](https://rluders.github.io/cohors/en/docs/core)
 
 ### Entities
 
 Entities are the primary building blocks of the game world. They represent units, buildings, resources, and other in-game objects. Each entity can be enhanced by attaching modular components.
 
-[Read more](./docs/entities/README.md)
+[Read more](https://rluders.github.io/cohors/en/docs/entities)
 
 ### Components
 
 Components are modular pieces of functionality that can be attached to entities. They allow for extending entity behavior without creating tightly coupled, monolithic systems.
 
-[Read more](./docs/components/README.md)
+[Read more](https://rluders.github.io/cohors/en/docs/components)
 
 ### State System
 
 The State System provides a flexible and reusable way to manage entity behavior. It uses a `StateMachine` to coordinate transitions between individual `State` instances.
 
-[Read more](./docs/states/README.md)
+[Read more](https://rluders.github.io/cohors/en/docs/states)
 
 ### Managers
 
 Managers are specialized systems that handle specific gameplay mechanics. They are responsible for coordinating interactions, such as unit selection and command issuance.
 
-[Read more](./docs/managers/README.md)
+[Read more](https://rluders.github.io/cohors/en/docs/managers)
 
 ## Key Features
 
@@ -54,9 +72,9 @@ Managers are specialized systems that handle specific gameplay mechanics. They a
 
 ## The Principles of the Framework
 
-The RTS Framework is built on two foundational principles: **decoupling** and **signal-driven architecture**. These principles ensure the framework remains modular, maintainable, and extensible, allowing developers to build complex systems with minimal friction.
+The framework is built on two foundational principles: **decoupling** and **signal-driven architecture**. These principles keep Cohors modular, maintainable, and extensible, allowing developers to build complex systems with minimal friction.
 
-By combining decoupling with signal-driven architecture, the RTS Framework achieves:
+By combining decoupling with signal-driven architecture, Cohors enables:
 
 - **Independent Systems**: Each manager or component handles its logic without assuming the internals of others.
 - **Event-Driven Logic**: Signals ensure clean and non-intrusive communication between systems.
@@ -82,7 +100,7 @@ Decoupling refers to the practice of designing systems so that components and mo
 
 Signals are event-based mechanisms in Godot that allow nodes to communicate with each other without direct references. A node emits a signal, and any other node can connect to and respond to it.
 
-**Why Signals are Key to RTS Frameworks:**
+**Why Signals Matter in Strategy Games:**
 
 1. **Loose Coupling:**
     - Signals eliminate the need for nodes to know about each other’s existence. This keeps the system loosely coupled and ensures that changes in one part don’t ripple through the entire framework.
@@ -94,7 +112,7 @@ Signals are event-based mechanisms in Godot that allow nodes to communicate with
 4. **Clarity:**
     - By using signals, event-driven flows are explicit and centralized, making the system easier to understand and debug.
 
-**Examples in the RTS Framework:**
+**Examples in Cohors:**
 
 - **Unit Selection:**
 
@@ -169,80 +187,16 @@ To dive into the framework:
 3. Check the **State System** section to see how behaviors are implemented and managed.
 4. Refer to **Managers** for details on handling gameplay-specific tasks like selection and commands.
 
-## Installation
+## Installation and guides
 
-Follow these steps to install and integrate the RTS Framework into your Godot 4 project.
-
-### Download the framework
-
-#### Option 1: Using the Godot Asset Library
-
-1. Open your Godot project.
-2. Go to the **Asset Library** tab in the editor.
-3. Search for **RTS Framework**.
-4. Download and install the asset directly into your project.
-
-#### Option 2: Using GitHub
-
-1. Clone the repository or download the ZIP file:
-
-    ```bash
-    git clone https://github.com/rluders/rts-framework.git
-    ```
-
-2. Copy the `addons/rts_framework` folder into your Godot project directory.
-
-### Enable the Plugin
-
-- Open your Godot project.
-- Go to **Project Settings > Plugins**.
-- Locate the **RTS Framework** in the list.
-- Enable the plugin by clicking **Activate**.
-
-### Add RTS Framework Nodes to Your Scene
-
-#### Step 1: Add the RTSController
-
-1. Create a new scene or open an existing one.
-2. Add the `RTSController` node to the scene (available in the **Create New Node** dialog under `Node -> RTSController`).
-
-#### Step 2: Configure RTSController Subcomponents
-
-1. Add child nodes for `SelectionManager`, `CommandManager`, and any other required managers.
-2. Connect the necessary components, such as the `Raycaster` and `CameraController`, to the `RTSController`.
-
-### Setup Environment
-
-#### Step 1: Add a Ground Plane
-
-1. Add a `PlaneMesh` or a terrain scene to act as the ground.
-2. Ensure it has the correct collision layers for raycasting.
-
-#### Step 2: Add Lighting and Camera
-
-1. Add a `DirectionalLight3D` for global lighting.
-2. Add a `Camera3D` and position it for a top-down RTS view.
-
-### Test the Framework
-
-1. Add example scenes from the `addons/rts_framework/resources` folder:
-    - Example units (`Worker.tscn`, `Soldier.tscn`).
-    - Example buildings (`Barracks.tscn`, `Factory.tscn`).
-2. Play the scene to test unit selection, movement, and basic interactions.
-
-### Customize and Extend
-
-- Modify or extend the framework components to suit your game’s needs.
-- Review the provided documentation for detailed explanations of each system and how to integrate additional features.
-
-## Tutorials
-
-- [Selecting Units and Issuing Commands](./docs/tutorials/selecting_units_and_issuing_commands.md)
-- [Constructing a Building](./docs/tutorials/constructing_a_building_system.md)
+The [getting started guide](https://rluders.github.io/cohors/en/docs/getting-started)
+covers the current addon setup and runnable demo. Browse the
+[customer documentation](https://rluders.github.io/cohors/en/docs) for system
+references. The repository's `docs/` folder is reserved for development notes.
 
 ## Contribution
 
-We welcome contributions to the RTS Framework! Whether you’re fixing bugs, adding new features, or improving the documentation, your input is highly appreciated. Follow these steps to contribute:
+We welcome contributions to Cohors! Whether you’re fixing bugs, adding new features, or improving the documentation, your input is highly appreciated. Follow these steps to contribute:
 
 ### How to Contribute
 
@@ -251,8 +205,8 @@ We welcome contributions to the RTS Framework! Whether you’re fixing bugs, add
 2. **Clone Your Fork**:
 
     ```bash
-    git clone https://github.com/<your-username>/rts-framework.git
-    cd rts-framework
+    git clone https://github.com/<your-username>/cohors.git
+    cd cohors
     ```
 
 3. **Create a New Branch**:

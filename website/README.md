@@ -1,8 +1,10 @@
-# RTS Framework Documentation Website
+# Cohors Documentation Website
 
-This Next.js site uses Fumadocs to present the Markdown documentation already
-maintained in the repository's [`../docs/`](../docs/) directory. The content is
-loaded in place; do not copy documentation pages into `website/`.
+This Next.js site uses Fumadocs to present customer-facing Markdown content from
+[`content/docs/`](./content/docs/). The repository's [`../docs/`](../docs/) folder
+is reserved for development notes, plans, and draft material.
+The shared hero and logo assets in [`../.github/`](../.github/) are copied into
+`public/` so they can be included in the static Pages export.
 
 ## Requirements
 
@@ -19,7 +21,7 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Documentation pages are
-available under `/docs`, and the built-in search is available from the docs
+available under `/en/docs` and `/pt-br/docs`, and the built-in search is available from the docs
 navigation (or with `Ctrl+K` / `Cmd+K`).
 
 ## Validation and production
@@ -30,7 +32,14 @@ npm run build
 npm run start
 ```
 
-Fumadocs reads `../docs/` directly from `lib/source.ts`; edits to existing
-Markdown are reflected on the site without maintaining duplicate pages.
-Relative links between Markdown pages are rewritten to their corresponding
+Pushes to `main` deploy the website to GitHub Pages through
+`.github/workflows/website-pages.yml`. The workflow builds a static export for
+the `/cohors` repository URL; local builds retain the standard Next.js
+production server behavior.
+
+Fumadocs reads `content/docs/` from `lib/source.ts`. Add or update published
+guides there, and keep internal development material out of the website content
+tree. Relative links between Markdown pages are rewritten to their corresponding
 documentation routes.
+
+Markdown `mermaid` code fences are rendered as diagrams in the documentation.

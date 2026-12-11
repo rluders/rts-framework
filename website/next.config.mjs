@@ -8,8 +8,19 @@ const withMDX = createMDX({
   },
 });
 const websiteDir = path.dirname(fileURLToPath(import.meta.url));
+const isGitHubPages = process.env.GITHUB_PAGES === 'true';
 
 export default withMDX({
+  ...(isGitHubPages
+    ? {
+        output: 'export',
+        basePath: '/cohors',
+        trailingSlash: true,
+        images: {
+          unoptimized: true,
+        },
+      }
+    : {}),
   turbopack: {
     root: path.resolve(websiteDir, '..'),
   },

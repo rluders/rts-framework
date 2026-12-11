@@ -95,7 +95,7 @@ Presentation turns snapshots into Godot visuals.
 This is a reference, not an instruction to create directories immediately:
 
 ```text
-rts-framework/
+cohors/
 ├── addons/rts_framework/
 │   ├── plugin.cfg
 │   ├── core/

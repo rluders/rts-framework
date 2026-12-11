@@ -1,4 +1,4 @@
-# RTS Framework Agent Guidelines
+# Cohors Agent Guidelines
 
 ## Project map
 - This is a Godot 4 GDScript addon in `addons/rts_framework/` with a runnable demo in `demo/`.

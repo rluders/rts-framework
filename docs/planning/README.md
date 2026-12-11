@@ -1,10 +1,10 @@
-# RTS Framework — AI Planning Package
+# Cohors — AI Planning Package
 
-This package provides architectural context and instructions for a technical audit of the `rluders/rts-framework` repository.
+This package provides architectural context and instructions for a technical audit of the `rluders/cohors` repository.
 
 ## How to use
 
-1. Open the `rts-framework` repository in a coding agent (Claude Code, Codex, OpenCode, IBM Bob, or similar). Amaru Light is not a coding agent: it is a personal agentic workflow that claims a GitHub or Jira issue, runs one coding-agent session, runs the project checks, and opens and iterates a pull request until you merge it. It never merges.
+1. Open the `cohors` repository in a coding agent (Claude Code, Codex, OpenCode, IBM Bob, or similar). Amaru Light is not a coding agent: it is a personal agentic workflow that claims a GitHub or Jira issue, runs one coding-agent session, runs the project checks, and opens and iterates a pull request until you merge it. It never merges.
 2. Open `docs/planning/PROMPT_CLAUDE.md` (the package lives in `docs/planning/`; the filename is historical, the prompt is agent-agnostic).
 3. Send its full contents as the initial instruction.
 
@@ -29,7 +29,7 @@ This package provides architectural context and instructions for a technical aud
 
 ## Project context
 
-Target repository: https://github.com/rluders/rts-framework
+Target repository: https://github.com/rluders/cohors
 
 The goal is to evolve the project into a generic RTS framework for the Godot community, using a three-tier C++ / C# / GDScript architecture on Godot 4.8 .NET. The framework targets desktop (Windows, Linux, macOS) and consoles only; browser and mobile are out of scope. 2D and 3D are supported from day 0, and experimental simulations with thousands of units are the scale target. The 5,000–10,000+ unit target must be validated through representative benchmarks; it is not a performance guarantee.
 
