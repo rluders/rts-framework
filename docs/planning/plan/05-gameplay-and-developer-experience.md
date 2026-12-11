@@ -69,6 +69,8 @@ Conceptual backends:
 
 Introduce interfaces when there is more than one real implementation or a clear extension requirement.
 
+Each module declares its inputs, outputs, dependencies, and backends. Modules are wired in the editor through signals and `EventChannel` Resources, and users add custom events by subclassing (see 09 §2–3). Selection and commands address units by `EntityId` (ADR-016).
+
 ## Developer Experience
 
 Debugging tools are part of the product:

@@ -1,5 +1,7 @@
 # Initial Review of the Planning Package
 
+> **Status (2026-12-11):** the owner answered the open questions. The decisions are recorded in `plan/08-architecture-decisions.md` (ADR-001 to ADR-025) and `plan/09-language-tiers-and-extensibility.md`, and the roadmap in `plan/06` is revised. The review below is kept as written.
+
 Scope: a review of the plan documents, checked against the current repository (`main` @ `b366628`). This is not the full audit that `PROMPT_CLAUDE.md` asks for. Godot was not run.
 
 ## Verdict

@@ -34,7 +34,9 @@ Potential hot paths:
 - Steering/Crowd;
 - mass unit updates.
 
-Initially keep in GDScript:
+Medium tier, in C# (see 09 §1): AI, ability and damage resolution, targeting, production queues, squad logic, command validation, and the first `SimulationWorld`.
+
+Light tier, kept in GDScript:
 - RTSController;
 - Selection;
 - Command Manager;
@@ -112,4 +114,4 @@ Simulation should not depend on every unit having a Node3D and full animation.
 
 ## Benchmark before migration
 
-Compare GDScript and C++ using the same workload and without mixing rendering cost with simulation cost. Measure latency distributions, not only averages.
+Compare C# and C++ using the same workload and without mixing rendering cost with simulation cost. Measure latency distributions, not only averages.

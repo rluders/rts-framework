@@ -1,117 +1,81 @@
-# 06 — Preliminary Roadmap
+# 06 — Roadmap
 
-This roadmap is an initial planning hypothesis, not a contractual estimate. Claude must revise it after auditing the repository.
+Revised 2026-12-11 after `REVIEW.md` and the decisions in 08 and 09. Estimates are for one lead developer, given as optimistic to realistic ranges.
 
-Reference estimate: approximately 30 weeks for one lead developer, subject to revision.
+**Total: about 46–64 weeks** (originally 30). The increase comes from the C# tier, 2D support, editor tooling, and a baseline milestone. M5 shrinks because its systems already exist.
 
-## M0 — Foundation & Architecture (2 weeks)
-- initial ADRs;
-- module boundaries;
-- minimal world/system registry/command queue/clock, if needed;
-- basic tests;
-- benchmark harness;
-- plugin and minimal demo.
+## M0 — Foundation (3–4 weeks)
+- Upgrade to Godot 4.8 .NET: update `project.godot` and align the CI image (ADR-015).
+- Add the C# project (`.csproj`) and `dotnet build` in CI.
+- Set up GdUnit4 for GDScript and C# (ADR-021).
+- Declare the public API and adopt `0.x` versioning (ADR-023).
+- Add a module registry with in/out declarations and an `EventChannel` Resource (ADR-012, ADR-013).
+- Add `EntityId` and a registry that covers the existing Node units (ADR-016).
+- Add a benchmark harness that splits simulation and render timings.
 
-Acceptance: the project starts, registers systems, and executes a demonstrable command flow.
+Acceptance: the project opens on 4.8, CI runs GDScript and C# tests, the existing demo still works, and a module can be added and wired in the inspector.
 
-## M1 — Navigation Foundation (5 weeks)
-- NavigationWorld;
-- Grid/Chunk/Profile;
-- cost field;
-- Dijkstra;
-- A*;
-- Flow Field;
-- cache;
-- path following;
-- debugger;
-- benchmarks.
+## M0.5 — Baseline (1–2 weeks)
+- A stress scene with current units (`NavigationAgent3D`) at 100, 500, 1k, and 2k.
+- Timings measured separately for navigation, vision, selection, and rendering.
+- A reference unit workload and reference hardware recorded.
 
-Acceptance: individual units and groups navigate obstacles and terrain costs in reproducible scenarios.
+Acceptance: a reproducible report exists, which every later milestone is compared against.
 
-## M2 — Movement & Crowd (4 weeks)
-- MovementSystem;
-- Steering;
-- Spatial Hash;
-- Separation/Alignment/Cohesion;
-- obstacle avoidance;
-- collision resolution;
-- Formation;
-- experimental ORCA, if justified;
-- debugger.
+## M1 — Navigation (6–8 weeks)
+- A chunked `NavigationWorld` grid, baked in the editor from collision and navmesh, with per-chunk obstacle updates (ADR-017).
+- Navigation profiles, a cost field, Dijkstra, A*, flow fields, and a cache.
+- The existing navmesh path wrapped as `GodotNavigationBackend`.
+- Grid, flow-field, and path overlays in the editor.
+- Initial implementation in C#, classified as medium tier until M0.5 and M1 benchmarks show otherwise.
 
-Acceptance: groups navigate and behave robustly in congested scenarios.
+Acceptance: individual units and groups cross obstacles and terrain costs in reproducible scenes, and are measured against the baseline.
 
-## M3 — Native Core (5 weeks)
-- CMake;
-- godot-cpp;
-- GDExtension;
-- batch API;
-- migrate selected navigation/crowd components;
-- equivalence tests;
-- GDScript vs C++ benchmarks.
+## M2 — Movement and crowds (5–6 weeks)
+- A movement module with a steering pipeline, spatial hash, separation, and obstacle avoidance.
+- A formation module (slots and assignment) kept independent of navigation.
+- Debug overlays for steering and formations.
 
-Acceptance: backends are equivalent within defined tolerances and measured gains exist for the selected workload.
+Acceptance: groups move robustly through choke points at 1k units, measured against the baseline.
 
-## M4 — Massive Simulation (5 weeks)
-- SimulationWorld;
-- EntityId;
-- UnitStorage;
-- data-oriented updates;
-- fixed timestep;
-- snapshots;
-- worker pool, if justified;
-- scheduler;
-- batch commands;
-- UnitRenderer/MultiMesh;
-- stress tests.
+## M3 — Simulation world (6–8 weeks)
+*Was M4; it moves ahead of native code so that native work targets measured hot paths.*
+- `SimulationWorld` in C#: `EntityId` storage, fixed tick, staged pipeline, double-buffered snapshots (ADR-008, ADR-019).
+- Batch commands, with selection, commands, vision, and the minimap reading from IDs.
+- Presentation adapters for 3D (MultiMesh) and 2D (ADR-014).
+- Vision computed on the grid.
 
-Acceptance: reproducible report at 2k/5k/10k units, with hardware and workload documented.
+Acceptance: 2k and 5k units in 3D and 2D demos, with a report against the reference hardware.
 
-## M5 — Gameplay Systems (5 weeks)
-- combat;
-- health;
-- targeting;
-- vision/Fog of War;
-- resources/logistics;
-- construction/production;
-- squad management;
-- commands.
+## M4 — Native core (6–8 weeks)
+*Was M3.*
+- CMake, godot-cpp, and GDExtension, with a Catch2 suite.
+- Migrate only the hot paths identified by profiling in M1–M3, most likely flow fields, the spatial hash, steering, and movement integration.
+- Equivalence tests between the C# and C++ backends.
+- Prebuilt binaries for Windows and Linux (ADR-022).
 
-Acceptance: a small RTS works using public framework modules.
+Acceptance: the backends are equivalent within tolerance and show measured gains, with a 10k-unit report on the reference workload.
 
-## M6 — Release & Ecosystem (4 weeks)
-- documentation;
-- API reference;
-- tutorials;
-- demos;
-- binaries;
-- CI/platform matrix;
-- regression;
-- SemVer;
-- compatibility;
-- licensing.
+## M5 — Adapt gameplay modules (5–7 weeks)
+- Port the existing combat, damage, vision, resources, construction, and minimap code to modules with in/outs and `EntityId`.
+- Add squads and abilities (needed for the genre references in 09 §4).
+- Assign each system a tier using 09 §1.
 
-Acceptance: an external developer can install the framework and build a prototype without understanding its internals.
+Acceptance: small genre demos, for example a base builder and a squad-based skirmish, built only from public modules.
 
-## Recommended priority
+## M6 — Editor experience and release (5–7 weeks)
+- A debug dock, inspector plugins for definitions, validation warnings, and gizmos.
+- Documentation, tutorials, and an API reference.
+- A release pipeline and changelog, and a first `0.x` release on the Asset Library.
 
-The first practical deliverable should be a small vertical slice:
-1. RTSWorld or an equivalent minimal foundation, if needed;
-2. NavigationWorld;
-3. A* and Dijkstra;
-4. Flow Field;
-5. basic Steering;
-6. Spatial Hash;
-7. benchmark scenes for 100/500/1,000/2,000 units.
+Acceptance: an external developer installs the addon and builds a prototype without reading its internals.
 
-Do not start C++ implementation before validating the design and identifying hot paths. Do not create the entire future directory structure in advance.
+## Later, optional
+- A graph editor for abilities and behaviours.
+- macOS binaries.
+- HPA* for large maps.
+- ORCA avoidance, if M2 shows a need.
+- Multiplayer (ADR-020).
 
-## Cross-cutting criteria
-
-- unit and integration tests;
-- compatibility with existing code;
-- API documentation;
-- reproducible benchmarks;
-- profiling;
-- explicit completion criteria;
-- migration plan without unnecessary breaking changes.
+## Cross-cutting
+Every milestone needs: tests, a benchmark compared with the baseline, editor support for what it adds, documentation, and no undocumented breaking changes.

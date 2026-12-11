@@ -2,7 +2,7 @@
 
 ## Product
 
-A modular RTS simulation and gameplay framework for Godot 4, intended for the community and designed to provide reusable foundations for real-time strategy games.
+A modular RTS simulation and gameplay framework for Godot 4.8 (.NET), supporting 2D and 3D games, intended for the community and designed to provide reusable foundations for real-time strategy games.
 
 This is not a framework exclusively for Crimson Paradox. Other developers should be able to select the modules and backends that fit their games.
 
@@ -17,7 +17,10 @@ Plan progressive tests at 100, 500, 1,000, 2,000, 5,000, and 10,000 units.
 ## Product decisions
 
 - Generic framework for the Godot community.
-- Hybrid model from the beginning: GDScript + C++.
+- Three language tiers: C++ for proven hot paths, C# for medium-cost logic, GDScript for light logic and editor glue (ADR-001).
+- Editor-first, visual workflow: nodes, Resources, signals, and event channels (ADR-013).
+- Modules with reactive in/outs, broad enough for styles from Company of Heroes to MOBAs (ADR-012).
+- Multiplayer out of scope for now, kept open (ADR-020).
 - Both individual and group navigation.
 - Hybrid architecture: Nodes for integration and special entities; data-oriented simulation for large populations.
 - Explicit extensibility through interfaces, profiles, backends, and systems.

@@ -1,8 +1,10 @@
 # 02 — Target Architecture
 
+> Updated 2026-12-11: there are now three language tiers (09 §1), and the directory layout follows ADR-024. The tree at the end of this file is superseded by ADR-024.
+
 ## Conceptual layers
 
-### 1. Game Integration — GDScript
+### 1. Game Integration — GDScript (light tier); gameplay rules in C# (medium tier)
 Integration with the game and Godot:
 - controllers;
 - selection and input;
@@ -57,13 +59,13 @@ Choose by entity profile/backend rather than enforcing one global rule.
 
 ## API boundary
 
-Prefer batch operations between GDScript and C++:
+Prefer batch operations between tiers (GDScript, C#, C++):
 - create a batch of units;
 - submit a batch of commands;
 - advance the simulation;
 - retrieve a snapshot.
 
-Avoid one GDScript/C++ call per unit per frame.
+Avoid one cross-tier call per unit per frame.
 
 Conceptual example, not a final contract:
 

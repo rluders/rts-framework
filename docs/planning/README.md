@@ -20,10 +20,12 @@ This package provides architectural context and instructions for a technical aud
 - `plan/05-gameplay-and-developer-experience.md`: Gameplay systems and extensibility.
 - `plan/06-roadmap-and-milestones.md`: Preliminary roadmap and acceptance criteria.
 - `plan/07-audit-checklist.md`: Audit checklist for the existing codebase.
-- `plan/08-architecture-decisions.md`: Architectural decisions and open questions.
+- `plan/08-architecture-decisions.md`: Architectural decisions (ADR-001 to ADR-025).
+- `plan/09-language-tiers-and-extensibility.md`: Language tiers, editor workflow, modules, 2D/3D, multiplayer stance.
+- `REVIEW.md`: Initial review of the plan; its open questions are resolved in 08 and 09.
 
 ## Project context
 
 Target repository: https://github.com/rluders/rts-framework
 
-The goal is to evolve the project into a generic RTS framework for the Godot community, using a hybrid GDScript + C++ architecture and targeting experimental simulations with thousands of units. The 5,000–10,000+ unit target must be validated through representative benchmarks; it is not a performance guarantee.
+The goal is to evolve the project into a generic RTS framework for the Godot community, using a three-tier C++ / C# / GDScript architecture on Godot 4.8 .NET, supporting 2D and 3D, and targeting experimental simulations with thousands of units. The 5,000–10,000+ unit target must be validated through representative benchmarks; it is not a performance guarantee.

@@ -29,8 +29,8 @@ Read every document in `docs/planning/plan/` before analyzing the repository.
 The product direction has already been established:
 
 - A generic RTS framework for the Godot community, not a framework exclusively for Crimson Paradox.
-- Godot 4.
-- Hybrid architecture: GDScript for integration, gameplay, and orchestration; C++20 for proven performance-critical hot paths.
+- Three language tiers: C++20 for proven hot paths, C# for medium-cost logic, GDScript for light logic and editor glue (see `docs/planning/plan/09-language-tiers-and-extensibility.md`).
+- Godot 4.8 .NET; 2D and 3D; editor-first workflow; modules with reactive in/outs; multiplayer out of scope but kept open.
 - Both individual and group navigation.
 - Experimental scale target of 5,000–10,000+ units.
 - Hybrid Node-based and data-oriented architecture.

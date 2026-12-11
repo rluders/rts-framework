@@ -1,51 +1,87 @@
 # 08 — Architectural Decisions (ADRs)
 
-These decisions represent the current direction. Claude should validate them against the code and requirements, but must not discard them without explaining the evidence, trade-offs, and impact.
+Status key: **Accepted** means decided; **Provisional** means decided now but to be re-checked against a named benchmark.
+Decisions from 2026-12-11 come from the project owner. Where the owner delegated a choice, the reasoning is given. Details are in `09-language-tiers-and-extensibility.md`.
 
-## ADR-001 — Hybrid GDScript + C++ architecture
-Direction: GDScript for integration, gameplay, and orchestration; C++ for measured hot paths.
+## ADR-001 — Three-tier language architecture (Accepted, revised)
+C++20 for hot paths, C# for medium-cost logic, GDScript for light logic and editor glue. The classification rules are in 09 §1.
+*Why:* it matches each workload's cost to the cheapest tier that is fast enough. C# gives static typing and roughly native speed for gameplay rules without CMake overhead.
+*Consequence:* the framework requires the .NET (mono) build of Godot, and web export is limited.
 
-## ADR-002 — GDExtension
-Direction: prefer GDExtension for native integration and distribution. Use a custom engine module only with a concrete justification.
+## ADR-002 — GDExtension for native code (Accepted)
+Use GDExtension with godot-cpp. Use a custom engine module only with a concrete requirement that GDExtension can't meet.
 
-## ADR-003 — Independent Native Core
-Direction: keep the C++ domain core independent of Godot wherever practical; use GDExtension as an adapter.
+## ADR-003 — Independent native core (Accepted)
+The C++ domain library has no Godot types. GDExtension is a thin adapter, exposed as Godot classes so C# and GDScript use the same API.
 
-## ADR-004 — Node-based + data-oriented
-Direction: Nodes for special entities and integration; arrays/data-oriented processing for large populations.
+## ADR-004 — Node-based and data-oriented entities (Accepted)
+Nodes for heroes, buildings, and special units; data-oriented storage for large homogeneous populations. Both are addressed by `EntityId` (ADR-016).
 
-## ADR-005 — Hybrid navigation
-Direction: support individual and group navigation; choose algorithms according to workload.
+## ADR-005 — Hybrid navigation (Accepted)
+Individual paths (A*) and group navigation (flow fields), with the algorithm chosen per workload.
 
-## ADR-006 — Flow Fields for groups
-Direction: use shared fields when agents have compatible destinations and navigation profiles.
+## ADR-006 — Flow fields for groups (Accepted)
+Used when agents share a compatible destination and navigation profile.
 
-## ADR-007 — Spatial Hash
-Direction: use a spatial index for local-neighbor queries; validate alternatives with benchmarks.
+## ADR-007 — Spatial hash for neighbour queries (Provisional)
+Uniform grid hash by default. Compare against a loose quadtree with clustered distributions in the M2 benchmarks.
 
-## ADR-008 — Fixed timestep
-Direction: evaluate a fixed tick, initially 30 Hz as a hypothesis; do not assume determinism.
+## ADR-008 — Fixed simulation tick (Provisional)
+30 Hz by default, configurable, with interpolated rendering. A fixed tick does not imply determinism (see ADR-020).
 
-## ADR-009 — Batch API
-Direction: use batch calls between GDScript and C++; avoid per-agent calls every frame.
+## ADR-009 — Batch API across tiers (Accepted)
+Cross C++, C#, and GDScript boundaries with packed arrays or buffers, never once per entity per frame.
 
-## ADR-010 — Multithreading
-Direction: parallelize inside Native Core after defining ownership, synchronization, and safe boundaries.
+## ADR-010 — Multithreading (Provisional)
+Start with a single-threaded, staged tick pipeline. Add a C++ job system only after profiling M4, with data ownership defined per stage. Workers never touch the SceneTree.
+*Why:* threading before the data model is fixed causes races and rework.
 
-## ADR-011 — Simulation/rendering separation
-Direction: simulation snapshots feed Godot presentation; use instancing/LOD where appropriate.
+## ADR-011 — Simulation and rendering separation (Accepted)
+The simulation produces snapshots, and presentation adapters render them (Nodes, or MultiMesh for crowds).
 
-## ADR-012 — Modularity
-Direction: optional systems and clear extension points; avoid speculative abstractions.
+## ADR-012 — Modules with reactive in/outs (Accepted, revised)
+Each module declares its inputs (commands and events), outputs (signals and events), dependencies, and backends. Modules are optional and can ship as third-party addons (09 §3). Extensibility is tested against the genre references in 09 §4.
+
+## ADR-013 — Editor-first workflow (Accepted)
+Configure through custom nodes, inspector exports, Resource definitions, signals, and `EventChannel` resources. Debug overlays and gizmos are part of the product. A custom graph editor is optional and comes later (09 §2).
+
+## ADR-014 — 2D and 3D support (Accepted)
+The simulation runs on a 2D navigation plane with optional height. Presentation and spatial adapters exist for both `Node2D` and `Node3D` (09 §5). The current 3D code becomes the 3D adapter.
+
+## ADR-015 — Godot version policy (Accepted)
+Pin Godot **4.8 (.NET)**. Upgrade `project.godot` and the CI image in M0. Support one Godot minor version at a time, and move to a new one deliberately, because godot-cpp is tied to the minor version.
+
+## ADR-016 — Entity identity (Accepted)
+Every entity, whether Node-based or data-oriented, has an `EntityId` (index plus generation). Selection, commands, vision, and the minimap use IDs and spatial queries, not group scans or `call_group`.
+*Why:* this is the only way both entity kinds can share gameplay systems (the gap identified in `REVIEW.md`).
+
+## ADR-017 — Primary navigation representation (Accepted, delegated)
+A **grid** (chunked) is the primary representation for mass and group navigation and for vision. **Godot navmesh** stays as a backend for Node units and small populations. The grid is baked in the editor from collision and navmesh geometry, and updated per chunk when obstacles such as buildings change.
+*Why:* flow fields and grid vision need a grid. The navmesh already works for the current units and is cheap to keep.
+
+## ADR-018 — Data layout (Provisional, delegated)
+Structure-of-arrays in the C++ core. Re-check against array-of-structures-of-arrays only if the M4 profiling shows cache misses.
+
+## ADR-019 — Snapshot format (Accepted, delegated)
+Double-buffered packed arrays per field (positions, rotations, states, and so on) plus a dirty-ID list. Presentation reads the previous buffer while the simulation writes the next one.
+
+## ADR-020 — Multiplayer (Accepted)
+**Out of scope for now, kept open.** Serialisable commands, a simulation independent of the SceneTree, seedable RNG, and stable IDs are required anyway. Lockstep determinism (fixed-point, strict ordering) is not.
+
+## ADR-021 — Testing (Accepted, delegated)
+**GdUnit4** for GDScript and C#. It supports both languages and runs headless in CI. **Catch2** for the C++ core. Check that GdUnit4 supports 4.8 in M0.
+
+## ADR-022 — Platforms and distribution (Accepted, delegated)
+Windows and Linux x86_64 first, matching the existing export presets and the owner's machine. macOS comes after M3. Web is unsupported while the C# tier exists. Prebuilt GDExtension binaries ship per platform in releases.
+
+## ADR-023 — Versioning and public API (Accepted, delegated)
+SemVer, with `0.x` until 1.0, where breaking changes are allowed in minor versions but listed in the changelog. Public surface: documented nodes, Resources, signals, `EventChannel`s, and module registry APIs. Everything else is internal.
+
+## ADR-024 — Repository layout (Accepted, delegated)
+Extend the existing `addons/rts_framework/features/<module>/` layout rather than adding the parallel `components/` and `systems/` trees from 02. Native code goes in `native/` (core and extension), C# modules in `addons/rts_framework/dotnet/<module>/`, and tests and benchmarks at the top level.
+
+## ADR-025 — License (Accepted, delegated)
+Keep MIT, as in the existing `LICENSE` files. Third-party code must be MIT-compatible.
 
 ## Open decisions
-- grid, navmesh, or hybrid backend as the primary strategy;
-- 2D, 3D, or support for both;
-- determinism/replay as a requirement;
-- multiplayer and network synchronization;
-- target platforms and binary distribution matrix;
-- license and contribution model;
-- compatibility policy across Godot versions;
-- SoA versus alternative data layouts;
-- need for and design of a parallel scheduler;
-- snapshot format and public buffer API.
+None blocking. ADRs marked Provisional are re-checked at the benchmark named in each.
