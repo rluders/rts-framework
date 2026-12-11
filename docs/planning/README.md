@@ -5,9 +5,8 @@ This package provides architectural context and instructions for a technical aud
 ## How to use
 
 1. Open the `rts-framework` repository in Claude Code.
-2. Extract this ZIP somewhere Claude can access (inside or alongside the repository).
-3. Open `PROMPT_CLAUDE.md`.
-4. Send its full contents as the initial instruction.
+2. Open `docs/planning/PROMPT_CLAUDE.md` (the package lives in `docs/planning/`).
+3. Send its full contents as the initial instruction.
 
 **Important:** The first task is analysis and planning. Do not implement features, restructure code, or perform refactoring during this phase.
 

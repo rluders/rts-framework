@@ -12,7 +12,7 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 - Movement: one `NavigationAgent3D` per unit, driven from `UnitEntity._physics_process` (`entities/unit_entity.gd`). Godot avoidance goes through `velocity_computed`, plus custom stuck prevention and rotation smoothing. Navigation is a navmesh, not a grid.
 - Commands: `CommandManager` raycasts every frame and broadcasts string commands with `call_group("team_N_selected", ...)`.
 - Selection: `SelectionManager._get_units_in_rect` loops over `get_nodes_in_group("units")` and projects each unit to the screen.
-- Vision: `VisionManager` uses a `SubViewport` with one 2D circle per revealed unit, synced every physics frame, plus an `Area3D`.
+- Vision: `VisionManager` creates, per revealing unit, two `DynamicCircle2D` nodes (fog `SubViewport` and its container) plus one cylinder shape in a shared `Area3D`, all synced every physics frame.
 - Combat, damage, resources, construction queue, minimap and state machine already exist in early form.
 
 ## Inconsistencies
@@ -41,7 +41,7 @@ The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, 
 2. **Two worlds.** Running Node-based and data-oriented units side by side doubles the integration surface (selection, combat, vision). Without a single ID and query layer, features will fork.
 3. **Native build cost.** godot-cpp versions are tied to Godot minor versions, and the CI build matrix needs maintenance. That cost is real even before any measured performance gain.
 4. **Premature data model.** Designing SoA and the batch API before profiling the real bottlenecks, which may be rendering or physics rather than navigation, risks optimizing the wrong layer.
-5. **Vision is the likely first scaling wall,** before navigation. Syncing a `SubViewport` with one node per unit every frame will degrade before navmesh pathing does.
+5. **Vision may be the first scaling wall** (hypothesis). It does per-unit node work every frame (three nodes per unit). The baseline should measure vision and navigation cost separately before reprioritizing.
 
 ## Suggested changes to the plan
 

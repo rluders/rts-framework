@@ -2,7 +2,7 @@
 
 You are working in the `rluders/rts-framework` repository.
 
-Your task in this phase is to **deeply analyze the existing codebase and produce a technical evolution plan**, using the documents in `plan/` as the architectural context that has already been developed.
+Your task in this phase is to **deeply analyze the existing codebase and produce a technical evolution plan**, using the documents in `docs/planning/plan/` as the architectural context that has already been developed.
 
 ## 1. Primary rule: do not implement anything yet
 
@@ -24,7 +24,7 @@ At the end, present the plan and wait for explicit approval before implementing 
 
 ## 2. Context and decisions already made
 
-Read every document in `plan/` before analyzing the repository.
+Read every document in `docs/planning/plan/` before analyzing the repository.
 
 The product direction has already been established:
 
@@ -38,7 +38,7 @@ The product direction has already been established:
 - Native Core should remain independent of Godot wherever practical.
 - Incremental evolution that preserves working code.
 
-The `plan/` documents contain the target architecture, desired systems, preliminary roadmap, and audit criteria. Do not replace them with a generic proposal.
+The `docs/planning/plan/` documents contain the target architecture, desired systems, preliminary roadmap, and audit criteria. Do not replace them with a generic proposal.
 
 ## 3. What you need to discover in the actual codebase
 
@@ -154,7 +154,7 @@ The plan must:
 - identify task dependencies;
 - distinguish required, optional, and experimental work.
 
-Use the preliminary roadmap in `plan/06-roadmap-and-milestones.md` as a starting point, but revise the order and estimates based on the actual codebase. Explain every significant change.
+Use the preliminary roadmap in `docs/planning/plan/06-roadmap-and-milestones.md` as a starting point, but revise the order and estimates based on the actual codebase. Explain every significant change.
 
 For each milestone, provide:
 - objective;
