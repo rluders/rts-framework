@@ -45,7 +45,22 @@ Every task issue must preserve the canonical task definition and use this shape.
 - **Size:** `S` (1 to 3 files) or `M` (4 to 5 files, split if it exceeds ~300 lines).
 - **Agent notes:** traps, known bugs, and constraints.
 
-## 3. Definition of Done (PR body)
+## 3. Refinement pre-work
+
+Before implementation, add a **Refinement** comment to each open issue using
+[the refinement template](../templates/issue-refinement.md). Refinement is a pre-work stage:
+research the current implementation, measure where needed, define contracts and invariants, draw
+data-flow/state diagrams where useful, compare approaches, and turn remaining questions into explicit
+maintainer decisions. Keep evidence and hypotheses separate.
+
+The comment should be tailored to the issue, not a blank questionnaire. At minimum it identifies
+the first research tasks, contracts or measurements to settle, likely approaches to compare, relevant
+diagrams, and a proposed readiness gate. Do not block simple documentation or narrowly scoped work
+with unnecessary ceremony; mark sections not applicable with a reason. Do not begin implementation
+until material ambiguities are resolved. Refinement does not change task scope or the one-issue /
+one-PR rule.
+
+## 4. Definition of Done (PR body)
 
 - Summary and linked issue.
 - Part and tier.
@@ -55,7 +70,7 @@ Every task issue must preserve the canonical task definition and use this shape.
 - Demo proof in 2D and 3D when the feature is dimension-agnostic.
 - Compatibility and rollback note.
 
-## 4. GitHub label taxonomy
+## 5. GitHub label taxonomy
 
 The following taxonomy reflects the repository's current labels. GitHub milestones provide milestone grouping; there are no `milestone:*` labels.
 
@@ -79,7 +94,7 @@ Current supporting labels include `compatibility`, `documentation`, `performance
 
 Branch naming: `m<milestone>/<task-id>-<slug>`, for example `m0/M0-02-dotnet-project`.
 
-## 5. Contract catalog
+## 6. Contract catalog
 
 | ID | Contract | Owner milestone |
 |---|---|---|
@@ -106,7 +121,7 @@ Branch naming: `m<milestone>/<task-id>-<slug>`, for example `m0/M0-02-dotnet-pro
 | C-21 | `IEditorModule` and plugin registration | M7 |
 | C-22 | `IComponent` and typed capability access | M1 |
 
-## 6. Event catalog
+## 7. Event catalog
 
 | ID | Event | Notes |
 |---|---|---|
@@ -121,7 +136,7 @@ Branch naming: `m<milestone>/<task-id>-<slug>`, for example `m0/M0-02-dotnet-pro
 | E-09 | `SimulationTicked`, `SnapshotReady` | batched, never per entity per frame |
 | E-10 | `ModuleRegistered`, `ModuleWarning` | framework |
 
-## 7. Milestone index
+## 8. Milestone index
 
 | Milestone | Plan | Tasks | Goal | Exit criteria |
 |---|---|---|---|---|
@@ -138,7 +153,7 @@ Branch naming: `m<milestone>/<task-id>-<slug>`, for example `m0/M0-02-dotnet-pro
 Total: **71 tasks**, each one pull request. The per-milestone file is the single source of truth for
 its task IDs, scope, dependencies, and acceptance criteria.
 
-## 8. Global sequencing
+## 9. Global sequencing
 
 1. Complete M0, the M0.5 baseline, and the M1 contracts.
 2. Build the C# navigation and movement backends (M2 and M3), then the C# simulation (M4).
@@ -158,15 +173,15 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 - Never start a native port before its C# interim exists. Equivalence tests may be added in the same
   PR as the port, but they must pass before that PR merges.
 
-## 9. Repository and CI context
+## 10. Repository and CI context
 
 Cohors is a monorepo: `addons/rts_framework/` contains the reusable Godot addon, `demo/` contains the consumer/demo project, `website/` contains the Next.js/Fumadocs documentation site, and `docs/` contains internal engineering material. The website has a dedicated GitHub Pages workflow that runs Node install, typecheck, and build. The current Godot workflow is a legacy Windows/Linux export job using Godot 4.3 while the root project declares Godot 4.4; the target plan pins Godot 4.8 .NET. M0 must reconcile this and add .NET build, headless import, tests, and demo boot checks.
 
-## 10. GitHub publication status
+## 11. GitHub publication status
 
 The nine milestones and all 71 execution issues have been published. Task issues are assigned to milestones and labeled with the current taxonomy. The GitHub dependency graph and exact issue-body/source reconciliation remain governance follow-ups. A textual `Depends on` list is not a native blocked-by relationship; verify the graph before autonomous execution.
 
-## 11. Verification notes for M0-01
+## 12. Verification notes for M0-01
 
 - `Godot.NET.Sdk` **4.8.0** is available on NuGet as of 2026-12-11, so the ADR-015 pin is viable for
   the C# project.
