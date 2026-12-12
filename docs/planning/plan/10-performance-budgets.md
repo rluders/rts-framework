@@ -7,7 +7,7 @@ Acceptable performance is defined here, not inferred. The values are provisional
 - Target reference unit: move, separation, simple targeting, no skeletal animation. M0.5 records
   separate legacy 3D and synthetic 2D workloads and reports which systems each exercises.
 - Scales: 100, 500, 1,000, 2,000, 5,000, and 10,000 units.
-- Reference hardware, OS, driver, and Godot build: recorded at M0.5.
+- Engine build: Godot 4.8-stable .NET (4.8.0); reference hardware, OS, driver, and exact engine build string are recorded at M0.5.
 - Targets: desktop (Windows, Linux, macOS) and consoles. No browser or mobile.
 
 ## Metrics to record

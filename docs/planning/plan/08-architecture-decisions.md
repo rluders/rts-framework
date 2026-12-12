@@ -49,7 +49,27 @@ Configure through custom nodes, inspector exports, Resource definitions, signals
 2D and 3D are supported from day 0. The simulation runs on a 2D navigation plane with optional height. Presentation and spatial adapters exist for both `Node2D` and `Node3D` (09 §5). The existing 3D code becomes the 3D adapter; the 2D adapter and demo are built alongside it in M0/M1, not later.
 
 ## ADR-015 — Godot version policy (Accepted)
-Pin Godot **4.8 (.NET)**. Upgrade `project.godot` and the CI image in M0. Support one Godot minor version at a time, and move to a new one deliberately, because godot-cpp is tied to the minor version.
+Pin **Godot 4.8-stable .NET (4.8.0)**, released 2026-12-10. The matching MSBuild SDK is
+`Godot.NET.Sdk 4.8.0`; Godot 4.8 requires the **.NET 10 SDK or later**. Use the .NET editor build
+and the matching .NET export templates, not the standard editor/templates.
+
+Verified official release artifacts (SHA-256 from the `godotengine/godot-builds` 4.8-stable release):
+
+| Artifact | SHA-256 |
+|---|---|
+| `Godot_v4.8-stable_mono_linux_x86_64.zip` | `f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324` |
+| `Godot_v4.8-stable_mono_win64.zip` | `b541d52f0da14d4e568d1bea2a60f3d3d35fd3598d9ccf18c831ba5b276dadf6` |
+| `Godot_v4.8-stable_mono_macos.arm64.zip` | `71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22` |
+| `Godot_v4.8-stable_mono_macos.x86_64.zip` | `f3f4ef15a630ca09ab8fb10d33aa962e157e7a0db3b4ee4ed3131322905ea635` |
+| `Godot_v4.8-stable_mono_export_templates.tpz` | `f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd` |
+
+Sources: [Godot 4.8 stable release](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable),
+[Godot.NET.Sdk 4.8.0](https://www.nuget.org/packages/Godot.NET.Sdk/4.8.0), and
+[Godot C# requirements](https://docs.godotengine.org/en/4.8/tutorials/scripting/c_sharp/c_sharp_basics.html).
+
+Upgrade `project.godot` in M0-01. Upgrade the CI image/toolchain in M0-03 after the C# project
+exists in M0-02. Support one Godot minor version at a time and move deliberately, because
+godot-cpp is tied to the minor version.
 
 ## ADR-016 — Entity identity (Accepted)
 Every entity, whether Node-based or data-oriented, has an `EntityId` (index plus generation). Selection, commands, vision, and the minimap use IDs and spatial queries, not group scans or `call_group`.
