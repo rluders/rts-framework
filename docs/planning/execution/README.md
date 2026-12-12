@@ -1,11 +1,10 @@
 # Execution Plans — Index and Task Schema
 
-Status: **proposed** on 2026-12-11. This folder is the canonical detailed backlog;
+Status: **published backlog; implementation not yet started** (audit snapshot 2026-12-12). This folder is the canonical detailed backlog;
 `../plan/11-execution-plan.md` is the short index and points here. It is planning material only; it
 contains no code.
 
-The plans describe the migration, refactor, and reimplementation work that turns the current addon
-into the architecture described in `plan/01` to `plan/10`, under the decisions ADR-001 to ADR-026.
+The plans describe the migration, refactor, and reimplementation work that turns the current framework addon into the architecture described in `plan/01` to `plan/10`, under ADR-001 to ADR-026. Cohors is a monorepo: the reusable Godot framework is in `addons/rts_framework/`, the runnable consumer/demo project is in `demo/`, and the customer-facing documentation site is in `website/`. Tasks may touch one or more workspaces; every issue must name its relevant touchpoints.
 
 Every task is written as a standalone GitHub issue. The shape is deliberate: an autonomous workflow
 such as **Amaru Light** can claim one issue, run one coding-agent session (Claude Code, Codex,
@@ -32,15 +31,15 @@ review and CI until a human merges it. Amaru Light is an agentic workflow, not a
 
 ## 2. Issue template
 
-Every task below uses this shape. The task heading is the GitHub issue title.
+Every task issue must preserve the canonical task definition and use this shape. The task heading is the GitHub issue title.
 
 - **Goal:** the single outcome.
 - **In scope:** concrete changes the PR makes.
 - **Out of scope:** explicitly excluded, so the agent does not expand the PR.
-- **Part / tier:** the module and the language tier (GDScript light, C# medium, C++ high).
+- **Part / tier:** the workspace, module, and language tier (GDScript light, C# medium, C++ high).
 - **Feature slice:** the end-to-end result that is demonstrable after the PR.
 - **Contracts / events:** catalog IDs created or consumed.
-- **Touchpoints:** files and directories the PR is expected to read or write.
+- **Touchpoints:** exact files/directories and workspace the PR is expected to read or write.
 - **Acceptance / tests:** checklist the PR must satisfy.
 - **Depends on:** earlier task IDs that must be merged first.
 - **Size:** `S` (1 to 3 files) or `M` (4 to 5 files, split if it exceeds ~300 lines).
@@ -56,13 +55,29 @@ Every task below uses this shape. The task heading is the GitHub issue title.
 - Demo proof in 2D and 3D when the feature is dimension-agnostic.
 - Compatibility and rollback note.
 
-## 4. Labels
+## 4. GitHub label taxonomy
 
-`milestone:M0` to `milestone:M7`, `tier:gdscript`, `tier:csharp`, `tier:cpp`,
-`area:build|core|entities|selection|command|camera|navigation|movement|formation|simulation|presentation|vision|ui|combat|economy|production|gameplay|editor|docs`,
-`type:infra|refactor|reimplement|feature|test|bench`, `agent-friendly`, `blocked`.
+The following taxonomy reflects the repository's current labels. GitHub milestones provide milestone grouping; there are no `milestone:*` labels.
 
-Branch naming: `m<milestone>/<id>-<slug>`, for example `m0/M0-02-dotnet-project`.
+### Type
+- `type:feature` — planned feature work. Use existing GitHub issue-kind labels such as `bug`, `enhancement`, `documentation`, or `question` where appropriate.
+
+### Tier
+- `tier:gdscript` — GDScript implementation, editor integration, glue, and demo scripting.
+- `tier:csharp` — C#/.NET implementation and managed gameplay logic.
+- `tier:cpp` — C++20/GDExtension implementation and native kernels.
+
+Use multiple tier labels only when a task deliberately crosses that boundary and includes integration/equivalence work. Do not use the former standalone labels `GDScript`, `C#`, or `C++`.
+
+### Area
+Current area labels: `area:ci`, `area:core`, `area:ecs`, `area:editor`, `area:gameplay`, `area:movement`, `area:navigation`, `area:simulation`, and `area:vision`.
+
+Choose the narrowest accurate area. Add new area labels only for durable subsystems and with repository-owner approval.
+
+### Supporting labels
+Current supporting labels include `compatibility`, `documentation`, `performance`, `release`, `testing`, and `tooling`. Standard issue labels (`bug`, `duplicate`, `enhancement`, `good first issue`, `help wanted`, `invalid`, `question`, `suggestion`, `wontfix`) remain available. Apply priority/status labels only when explicitly triaged; do not infer them from milestone order.
+
+Branch naming: `m<milestone>/<task-id>-<slug>`, for example `m0/M0-02-dotnet-project`.
 
 ## 5. Contract catalog
 
@@ -143,7 +158,15 @@ M5 and M6 reuse the contracts and simulation from M1 to M4; they do not restart 
 - Never start a native port before its C# interim exists. Equivalence tests may be added in the same
   PR as the port, but they must pass before that PR merges.
 
-## 9. Verification notes for M0-01
+## 9. Repository and CI context
+
+Cohors is a monorepo: `addons/rts_framework/` contains the reusable Godot addon, `demo/` contains the consumer/demo project, `website/` contains the Next.js/Fumadocs documentation site, and `docs/` contains internal engineering material. The website has a dedicated GitHub Pages workflow that runs Node install, typecheck, and build. The current Godot workflow is a legacy Windows/Linux export job using Godot 4.3 while the root project declares Godot 4.4; the target plan pins Godot 4.8 .NET. M0 must reconcile this and add .NET build, headless import, tests, and demo boot checks.
+
+## 10. GitHub publication status
+
+The nine milestones and all 71 execution issues have been published. Task issues are assigned to milestones and labeled with the current taxonomy. The GitHub dependency graph and exact issue-body/source reconciliation remain governance follow-ups. A textual `Depends on` list is not a native blocked-by relationship; verify the graph before autonomous execution.
+
+## 11. Verification notes for M0-01
 
 - `Godot.NET.Sdk` **4.8.0** is available on NuGet as of 2026-12-11, so the ADR-015 pin is viable for
   the C# project.
