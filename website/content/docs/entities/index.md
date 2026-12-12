@@ -18,11 +18,15 @@ classDiagram
     class BaseEntity {
         +int team
         +bool is_active
+        +int sight_range
         +get_component(component_class: String) Node
+        +has_component(component_class: String) bool
     }
     class SelectableComponent {
+        +BaseEntity root_entity
         +select() void
         +deselect() void
+        +toggle_selection() void
         +set_selection_color(color: Color) void
     }
     class DamageableComponent {
@@ -31,11 +35,15 @@ classDiagram
     }
     class CollectableComponent {
         +collect(amount: int) int
-        +get_remaining_resources() int
+        +deplete(amount: int) void
     }
     class QueueComponent {
-        +add_to_queue(item: PackedScene) void
-        +start_production() void
+        +add_to_queue(item: Variant) void
+        +dequeue() Variant
+        +peek() Variant
+        +clear_queue() void
+        +is_full() bool
+        +is_empty() bool
     }
     BaseEntity o-- SelectableComponent
     BaseEntity o-- DamageableComponent

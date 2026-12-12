@@ -11,10 +11,15 @@ The `State` class represents an individual state within the `StateMachine`. It e
 
 ## **Methods**
 
-- `enter() -> void`: Called when the `StateMachine` transitions into this state. Used to initialize state-specific logic.
-- `exit() -> void`: Called when the `StateMachine` transitions out of this state. Used to clean up state-specific logic.
+- `enter(data: StateData = null) -> void`: Called when the `StateMachine`
+  transitions into this state.
+- `exit(data: StateData = null) -> void`: Called when the `StateMachine`
+  transitions out of this state.
 - `update(delta: float) -> void`: Called every frame while this state is active. Used for per-frame updates.
 - `physics_update(delta: float) -> void`: Called during the physics process while this state is active. Used for physics-related logic.
+- `get_state_machine() -> StateMachine`: Returns the parent state machine.
+- `get_root_node()`: Returns the node that owns the state machine.
+- `get_state_name() -> String`: Returns this state's lowercase node name.
 
 ## **Properties**
 
@@ -22,33 +27,12 @@ The `State` class represents an individual state within the `StateMachine`. It e
 
 ## **Events**
 
-- `state_transitioned(new_state_name: String)`: Emitted to request a transition to another state.
+- `state_transitioned(state: State, new_state_name: String)`: Emitted to request
+  a transition; the first argument is the emitting state and the second is the
+  target state's name.
 
 ## **Dependencies**
 
 - **StateMachine**: The `State` is managed by the `StateMachine` and must be a child of it.
 
-## **Code**
-
-```gdscript
-extends Node
-class_name State
-
-signal state_transitioned(new_state_name: String)
-
-func enter() -> void:
-    # Called when this state becomes active
-    pass
-
-func exit() -> void:
-    # Called when this state is no longer active
-    pass
-
-func update(delta: float) -> void:
-    # Called every frame while this state is active
-    pass
-
-func physics_update(delta: float) -> void:
-    # Called during the physics process while this state is active
-    pass
-```
+[State source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/state_machine/state.gd)

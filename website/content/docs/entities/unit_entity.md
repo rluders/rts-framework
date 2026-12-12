@@ -2,7 +2,8 @@
 title: UnitEntity
 ---
 
-The `UnitEntity` represents movable and interactable units in the game, such as soldiers, tanks, or workers. It inherits from `BaseEntity` and utilizes a `StateMachine` to manage behaviors like movement, attacking, building, or collecting resources.
+The `UnitEntity` represents a movable unit and provides navigation commands. It
+inherits from `BaseEntity` and uses a `NavigationAgent3D` for movement.
 
 ## **Class**
 
@@ -11,10 +12,8 @@ The `UnitEntity` represents movable and interactable units in the game, such as 
 
 ## **Methods**
 
-- `move_to(target_position: Vector3) -> void`: Instructs the unit to move to a specified position, transitioning its `StateMachine` to the `MoveState`.
-- `attack(target: BaseEntity) -> void`: Sets the target for an attack and transitions the `StateMachine` to the `AttackState`.
-- `build(target_position: Vector3, scene: PackedScene) -> void`: Commands the unit to build a structure at the specified position, transitioning to the `BuildState`.
-- `collect(resource: BaseEntity) -> void`: Commands the unit to collect resources from a target, transitioning to the `CollectState`.
+- `move(movement_target: Vector3) -> void`: Sets the navigation agent's target position.
+- `stop() -> void`: Clears the navigation target by setting it to `Vector3.INF`.
 
 ## **Properties**
 
@@ -23,7 +22,9 @@ The `UnitEntity` represents movable and interactable units in the game, such as 
 
 ## **Events**
 
-- None. The unit relies on the `StateMachine` and components for event-driven behavior.
+- `movement_finished()`: Emitted when navigation finishes.
+- `passive_movement_started()`: Emitted when passive movement is detected.
+- `passive_movement_finished()`: Emitted when passive movement ends.
 
 ## **Dependencies**
 
@@ -31,36 +32,17 @@ The `UnitEntity` represents movable and interactable units in the game, such as 
 - **NavigationAgent3D**: Required for movement and pathfinding.
 - **Components**: Optional components such as `SelectableComponent` or `DamageableComponent`.
 
-## Code
+## Example
 
 ```gdscript
-extends BaseEntity
-class_name UnitEntity
+@onready var unit: UnitEntity = $Unit
+var target_position: Vector3 = Vector3.ZERO
 
-@onready var state_machine: StateMachine = $StateMachine
-@onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
+func move_unit() -> void:
+    unit.move(target_position)
 
-func move_to(target_position: Vector3) -> void:
-    var move_state = state_machine.states.get("move")
-    if move_state:
-        move_state.set_target(target_position)
-        state_machine.transition_to("move")
-
-func attack(target: BaseEntity) -> void:
-    var attack_state = state_machine.states.get("attack")
-    if attack_state:
-        attack_state.set_target(target)
-        state_machine.transition_to("attack")
-
-func build(target_position: Vector3, scene: PackedScene) -> void:
-    var build_state = state_machine.states.get("build")
-    if build_state:
-        build_state.set_construction(scene, target_position)
-        state_machine.transition_to("build")
-
-func collect(resource: BaseEntity) -> void:
-    var collect_state = state_machine.states.get("collect")
-    if collect_state:
-        collect_state.set_target(resource)
-        state_machine.transition_to("collect")
+func stop_unit() -> void:
+    unit.stop()
 ```
+
+[UnitEntity source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/entities/unit_entity.gd)

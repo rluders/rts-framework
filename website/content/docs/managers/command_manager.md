@@ -2,60 +2,40 @@
 title: CommandManager
 ---
 
-The `CommandManager` handles the execution of commands issued by the player. It supports flexible commands through context dictionaries, enabling diverse interactions such as movement, attacking, building, or collecting resources.
+The `CommandManager` resolves the current click target and routes commands to
+the selected team's group. Entity targets are classified as `follow` or
+`attack`; surface targets receive a `move` command.
 
 ## **Class**
 
-- **Base node/class**: `Node`
+- **Base node/class**: `BaseManager`
 - **Class name**: `CommandManager`
 
 ## **Methods**
 
-- `issue_command(units: Array, target: Variant, context: Dictionary) -> void`: Issues a command to a group of units, where the `target` can be a position (`Vector3`) or an entity (`BaseEntity`), and the `context` contains additional information about the command type and parameters.
+- `issue_surface_command(units: Array, target: Dictionary) -> void`: Dispatches
+  a `move` command for a surface hit.
+- `issue_entity_command(units: Array, target: Dictionary) -> void`: Dispatches
+  `follow` for a same-team entity or `attack` for an entity on another team.
+- `emit_command_issued(command: String, target: Variant, context: Dictionary) -> void`:
+  Calls `_on_command_issued(command, target, context)` on the selected team's
+  group.
+- `get_target_group(target: Node) -> String`: Returns `surface`, `entities`, or
+  an empty string according to the target's groups.
+- `get_selected_units() -> Array`: Returns nodes in the current team's selected
+  group.
 
 ## **Properties**
 
-- None, as the `CommandManager` processes commands dynamically through method arguments.
+- `@export var team: int = 0`: Team whose selected group receives commands.
 
 ## **Events**
 
-- `command_issued(command: String, units: Array, target: Variant, context: Dictionary)`: Emitted whenever a command is issued, providing details of the command, target, and units.
+- None. Commands are dispatched with `SceneTree.call_group()`, not a signal.
 
 ## **Dependencies**
 
-- **RTSController**: Connects to the `command_issued` event for centralized handling.
-- **Units (UnitEntity)**: Each unit is expected to handle specific commands emitted by the `CommandManager`.
+- **Selected units**: Nodes in `team_<team>_selected` must implement
+  `_on_command_issued(command, target, context)`.
 
-## Code
-
-```gdscript
-extends Node
-class_name CommandManager
-
-signal command_issued(command: String, units: Array, target: Variant, context: Dictionary)
-
-func issue_command(units: Array, target: Variant, context: Dictionary) -> void:
-    # Extract the command type from the context (default to "default")
-    var command = context.get("command_type", "default")
-    
-    # Emit the event for all listeners, passing the command details
-    emit_signal("command_issued", command, units, target, context)
-    
-    # Handle common commands directly
-    match command:
-        "move":
-            for unit in units:
-                unit.emit_signal("move_command", target)
-        "attack":
-            for unit in units:
-                unit.emit_signal("attack_command", target)
-        "build":
-            for unit in units:
-                unit.emit_signal("build_command", target, context)
-        "collect":
-            for unit in units:
-                unit.emit_signal("collect_command", target)
-        _:
-            print("Unknown command type:", command)
-
-```
+[CommandManager source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/command/command_manager.gd)

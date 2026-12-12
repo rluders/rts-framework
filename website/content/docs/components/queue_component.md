@@ -2,7 +2,9 @@
 title: QueueComponent
 ---
 
-The `QueueComponent` manages the production queue for buildings or units. It tracks items in the queue, handles production timing, and emits events when production is completed. This component is typically used in conjunction with `BuildingEntity` or similar entities that manage production logic.
+The `QueueComponent` stores a bounded list of items. It does not process
+production, instantiate queued scenes, or emit a production-complete signal.
+Production timing is not part of this component.
 
 ## Class
 
@@ -11,37 +13,19 @@ The `QueueComponent` manages the production queue for buildings or units. It tra
 
 ## Methods
 
-- **`add_to_queue(item: PackedScene) -> void`**  
-  Adds a new item (e.g., a unit or building) to the production queue if there is available space.  
-  - **Parameters**:  
-    - `item`: The `PackedScene` representing the entity to be produced.  
-  - **Returns**: `void`.  
-
-- **`start_production() -> void`**  
-  Begins the production process for the first item in the queue. If production is already in progress, this method does nothing.  
-
-- **`remove_from_queue(item: PackedScene) -> void`**  
-  Removes a specific item from the queue, if present.  
-
-- **`clear_queue() -> void`**  
-  Clears all items from the queue and stops any ongoing production.  
-
-- **`process(delta: float) -> void`**  
-  Updates the production timer during the `_process` loop.  
+- `add_to_queue(item: Variant) -> void`: Adds an item unless the queue is full.
+- `dequeue() -> Variant`: Removes and returns the first item, or `null` when empty.
+- `peek() -> Variant`: Returns the first item without removing it, or `null` when empty.
+- `clear_queue() -> void`: Removes all queued items.
+- `is_full() -> bool`: Reports whether the queue has reached its configured limit.
+- `is_empty() -> bool`: Reports whether the queue contains any items.
 
 ## Properties
 
 - **`@export var max_queue_size: int = 5`**  
   The maximum number of items that can be added to the queue.  
 
-- **`@export var production_time: float = 5.0`**  
-  The time required to produce each item.  
-
-- **`var production_queue: Array = []`**  
-  The current queue of items waiting to be produced.  
-
-- **`var current_production_time: float = 0.0`**  
-  Tracks the remaining time for the current production process.
+- `var queue: Array = []`: The stored items.
 
 ## Signals
 
@@ -50,16 +34,11 @@ The `QueueComponent` manages the production queue for buildings or units. It tra
   - **Parameters**:  
     - `queue`: The updated list of items in the queue.  
 
-- **`production_complete(produced_item: BaseEntity)`**  
-  Emitted when an item is successfully produced.  
-  - **Parameters**:  
-    - `produced_item`: The instantiated entity created from the `PackedScene`.  
-
 ## Dependencies
 
 - None directly.  
 - This component can function independently but is typically attached to a `BuildingEntity` or similar system that requires queue management for production.
 
-## **Code**
+## Source
 
-[Source code](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/construction/queue_component.gd)
+[QueueComponent source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/construction/queue_component.gd)

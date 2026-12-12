@@ -12,7 +12,7 @@
   <p>
     <a href="https://rluders.github.io/cohors/"><strong>Explore the documentation →</strong></a>
     &nbsp;·&nbsp;
-    <a href="#installation">Get started</a>
+    <a href="#installation-and-guides">Get started</a>
     &nbsp;·&nbsp;
     <a href="https://github.com/rluders/cohors/issues">Report an issue</a>
   </p>

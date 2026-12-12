@@ -1,4 +1,5 @@
-import { DocumentationPage, getDocumentationMetadata } from '@/components/documentation-page';
+import { redirect } from 'next/navigation';
+import { getDocumentationMetadata } from '@/components/documentation-page';
 import { source } from '@/lib/source';
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
 
 export default async function LegacyDocumentationPage({ params }: Props) {
   const { slug } = await params;
-  return <DocumentationPage lang="en" slug={slug} />;
+  redirect(`/en/docs/${slug.map(encodeURIComponent).join('/')}`);
 }
 
 export function generateStaticParams() {

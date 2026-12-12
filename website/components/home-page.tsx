@@ -52,6 +52,33 @@ const documentationSections = [
   },
 ];
 
+const portugueseDocumentationSections = [
+  {
+    title: 'Primeiros passos',
+    description: 'Instale o addon, execute a demonstração e conecte os nós principais da cena.',
+    href: '/docs/getting-started',
+    number: '01',
+  },
+  {
+    title: 'Sistemas principais',
+    description: 'Comece pelo controlador, pela câmera e pelos fundamentos de raycasting.',
+    href: '/docs/core',
+    number: '02',
+  },
+  {
+    title: 'Entidades e componentes',
+    description: 'Explore unidades, construções, recursos e capacidades reutilizáveis.',
+    href: '/docs/entities',
+    number: '03',
+  },
+  {
+    title: 'Gerenciadores e estados',
+    description: 'Coordene seleção, comandos, construção e comportamentos.',
+    href: '/docs/managers',
+    number: '04',
+  },
+];
+
 const githubUrl = 'https://github.com/rluders/cohors';
 const assetPrefix = process.env.GITHUB_PAGES === 'true' ? '/cohors' : '';
 
@@ -69,6 +96,8 @@ export function HomePage({ locale = 'en' }: { locale?: 'en' | 'pt-br' }) {
   const firstPage = pages.find((page) => page.data.title === 'Getting started') ?? pages.at(0);
   const localizedHomePath = `/${locale}`;
   const docsPath = `/${locale}/docs`;
+  const localizedDocumentationSections =
+    locale === 'pt-br' ? portugueseDocumentationSections : documentationSections;
 
   return (
     <main className="home-shell">
@@ -187,7 +216,7 @@ export function HomePage({ locale = 'en' }: { locale?: 'en' | 'pt-br' }) {
           </Link>
         </div>
         <div className="home-docs-grid">
-          {documentationSections.map(({ title, description, href, number }) => (
+          {localizedDocumentationSections.map(({ title, description, href, number }) => (
             <Link
               className="home-doc-card"
               href={href.replace('/docs', docsPath)}
@@ -215,7 +244,8 @@ export function HomePage({ locale = 'en' }: { locale?: 'en' | 'pt-br' }) {
             : 'Open source, built for strategy game creators.'}
         </span>
         <a href={githubUrl} target="_blank" rel="noreferrer">
-          Source on GitHub <span aria-hidden="true">↗</span>
+          {locale === 'pt-br' ? 'Código-fonte no GitHub' : 'Source on GitHub'}{' '}
+          <span aria-hidden="true">↗</span>
         </a>
       </footer>
     </main>

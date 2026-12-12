@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SiteProvider } from '@/components/site-provider';
 import { i18n, isLanguage } from '@/lib/i18n';
-import '../global.css';
+import '../../global.css';
 
 const assetPrefix = process.env.GITHUB_PAGES === 'true' ? '/cohors' : '';
+const searchApi = process.env.GITHUB_PAGES === 'true' ? '/cohors/api/search' : '/api/search';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://rluders.github.io/cohors/'),
@@ -44,7 +45,7 @@ export default async function RootLayout({
   return (
     <html lang={rawLang === 'pt-br' ? 'pt-BR' : 'en'} suppressHydrationWarning>
       <body>
-        <SiteProvider lang={rawLang}>
+        <SiteProvider lang={rawLang} searchApi={searchApi}>
           {children}
         </SiteProvider>
       </body>

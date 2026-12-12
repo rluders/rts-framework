@@ -11,8 +11,11 @@ The `StateMachine` is a generic system for managing the state of an entity. It t
 
 ## **Methods**
 
-- `transition_to(state_name: String) -> void`: Transitions the `StateMachine` to a new state, triggering the appropriate exit and enter events.
-- `_on_state_transitioned(state: State, new_state_name: String) -> void`: Handles signals from the current state to initiate a transition to a new state.
+- `transition_to(state_name: String, data: StateData = null) -> void`:
+  Transitions to the named state, passing `data` to both the outgoing state's
+  `exit(data)` and the incoming state's `enter(data)`.
+- `get_state(state_name: String) -> State`: Returns the named state or `null`.
+- `get_root_node()`: Returns the node that owns this state machine.
 
 ## **Properties**
 
@@ -22,55 +25,13 @@ The `StateMachine` is a generic system for managing the state of an entity. It t
 
 ## **Events**
 
-- `state_changed(new_state_name: String)`: Emitted whenever the `StateMachine` transitions to a new state.
+- `state_changed(new_state_name: String)`: Emitted with the target state name.
 
 ## **Dependencies**
 
 - **States (children)**: The `StateMachine` expects its child nodes to be instances of the `State` class, representing the different states it can manage.
 
-## Code
+Transitions are not skipped when the requested state is already current: the
+machine still calls `exit(data)` and `enter(data)`.
 
-```gdscript
-extends Node
-class_name StateMachine
-
-signal state_changed(new_state_name: String)
-
-@export var initial_state: State
-
-var current_state: State
-var states: Dictionary = {}
-
-func _ready() -> void:
-    # Collect all child states and connect their signals
-    for child in get_children():
-        if child is State:
-            states[child.name.to_lower()] = child
-            child.state_transitioned.connect(_on_state_transitioned)
-    
-    # Initialize with the initial state if defined
-    if initial_state:
-        initial_state.enter()
-        current_state = initial_state
-
-func _process(delta: float) -> void:
-    if current_state:
-        current_state.update(delta)
-
-func _physics_process(delta: float) -> void:
-    if current_state:
-        current_state.physics_update(delta)
-
-func transition_to(state_name: String) -> void:
-    var new_state = states.get(state_name.to_lower())
-    if new_state and new_state != current_state:
-        if current_state:
-            current_state.exit()
-        new_state.enter()
-        current_state = new_state
-        emit_signal("state_changed", state_name)
-
-func _on_state_transitioned(state: State, new_state_name: String) -> void:
-    if state == current_state:
-        transition_to(new_state_name)
-```
+[StateMachine source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/state_machine/state_machine.gd)

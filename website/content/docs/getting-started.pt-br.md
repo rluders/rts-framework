@@ -44,10 +44,12 @@ precisa de um `ColorRect` para a caixa de seleção, e o `Raycaster` deve recebe
 a câmera 3D ativa.
 
 Para seleção e comandos funcionarem, configure as ações de entrada
-correspondentes (`select` e `command`), adicione o grupo `units` e um
-`SelectableComponent` às unidades selecionáveis, e coloque os alvos de clique
-nos grupos `surface` ou `entities`. A árvore de cenas e o mapa de entradas da
-demonstração mostram esses requisitos em contexto.
+correspondentes (`select` e `command`), adicione o grupo `units` às unidades e
+coloque um `SelectableComponent` como filho de `Components`
+(`Components/SelectableComponent`). Atribua a entidade da unidade à propriedade
+`root_entity` do componente. Coloque os alvos de clique nos grupos `surface` ou
+`entities`. A árvore de cenas e o mapa de entradas da demonstração mostram
+esses requisitos em contexto.
 
 Continue pelas referências de [sistemas principais](./core/index.md),
 [entidades](./entities/index.md), [componentes](./components/index.md) e

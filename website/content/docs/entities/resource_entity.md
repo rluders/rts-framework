@@ -2,7 +2,9 @@
 title: ResourceEntity
 ---
 
-The `ResourceEntity` represents collectable resources on the game map, such as gold, wood, or minerals. It inherits from `BaseEntity` and integrates with the `CollectableComponent` to manage resource collection and depletion.
+The `ResourceEntity` represents collectable resources on the game map, such as
+gold or wood. It inherits from `BaseEntity` and maintains its own resource
+amount, separately from any `CollectableComponent` attached to it.
 
 ## **Class**
 
@@ -27,6 +29,11 @@ The `ResourceEntity` represents collectable resources on the game map, such as g
 ## **Dependencies**
 
 - **CollectableComponent**: Manages the logic for collecting resources.
+
+`ResourceEntity.collect_resources()` changes `ResourceEntity.resource_amount`.
+`CollectableComponent.collect()` changes the component's separate `resource_amount`
+and emits its collection/depletion signals. Collecting through the component does
+not automatically change the amount reported by the entity.
 
 ## Code
 

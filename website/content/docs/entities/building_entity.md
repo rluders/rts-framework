@@ -11,8 +11,8 @@ The `BuildingEntity` represents in-game structures such as barracks, factories, 
 
 ## **Methods**
 
-- `start_production(scene: PackedScene) -> void`: Adds a unit or other entity to the production queue, starting production if the queue is not full.
-- `get_queue() -> QueueComponent`: Returns the `QueueComponent` associated with the building for managing production.
+- `start_production(scene: PackedScene) -> void`: Adds the scene to the attached
+  `QueueComponent` using `add_to_queue()`. It does not start production.
 
 ## **Properties**
 
@@ -25,23 +25,17 @@ The `BuildingEntity` represents in-game structures such as barracks, factories, 
 
 ## **Dependencies**
 
-- **QueueComponent**: The building must have a `QueueComponent` for managing production queues.
+- **QueueComponent**: The building must have a `QueueComponent` child under
+  `Components`. The component stores items but does not process production.
 
-## Code
+## Example
 
 ```gdscript
-extends BaseEntity
-class_name BuildingEntity
+@export var barracks: BuildingEntity
+@export var unit_scene: PackedScene
 
-@export var building_type: String = "default"
-@export var production_time: float = 5.0
-
-func start_production(scene: PackedScene) -> void:
-    var queue = get_queue()
-    if queue:
-        queue.add_to_queue(scene)
-        queue.start_production()
-
-func get_queue() -> QueueComponent:
-    return get_component("QueueComponent") as QueueComponent
+func enqueue_unit() -> void:
+    barracks.start_production(unit_scene)
 ```
+
+[BuildingEntity source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/entities/building_entity.gd)

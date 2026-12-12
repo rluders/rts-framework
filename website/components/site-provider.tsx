@@ -9,9 +9,11 @@ import type { Language } from '@/lib/i18n';
 export function SiteProvider({
   children,
   lang,
+  searchApi,
 }: {
   children: ReactNode;
   lang: Language;
+  searchApi: string;
 }) {
   return (
     <RootProvider
@@ -23,7 +25,7 @@ export function SiteProvider({
       search={{
         options: {
           type: 'static',
-          api: process.env.GITHUB_PAGES === 'true' ? '/cohors/api/search' : '/api/search',
+          api: searchApi,
         },
       }}
     >

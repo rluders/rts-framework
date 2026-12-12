@@ -7,10 +7,8 @@ class_name BuildingEntity
 func _ready() -> void:
 	add_to_group("buildings")
 
-# Adds a production item to the queue and starts production
+# Adds an item to the building's queue; QueueComponent does not run production.
 func start_production(scene: PackedScene) -> void:
 	var queue = get_component("Queue") as QueueComponent
 	if queue:
 		queue.add_to_queue(scene)
-		if not queue.is_producing:
-			queue.start_production()

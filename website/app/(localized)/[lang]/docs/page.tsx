@@ -35,7 +35,13 @@ export default async function DocumentationIndex({
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-fd-muted-foreground">
         {isPortuguese
-          ? 'Comece pela demonstração e explore os conceitos e componentes do framework. Estes guias são mantidos no site; a pasta <code>docs/</code> do repositório é reservada a notas de desenvolvimento.'
+          ? (
+            <>
+              Comece pela demonstração e explore os conceitos e componentes do framework.
+              Estes guias são mantidos no site; a pasta <code>docs/</code> do repositório
+              é reservada a notas de desenvolvimento.
+            </>
+          )
           : 'Start with the demo, then explore the framework concepts and components you want to use. These guides are maintained with the website; the repository’s docs/ directory is reserved for development notes and planning.'}
       </p>
       <div className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm leading-6 text-slate-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">

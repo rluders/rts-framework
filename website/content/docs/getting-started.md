@@ -40,10 +40,11 @@ properties should reference those nodes. The selection manager also needs a
 `ColorRect` selection box, and the `Raycaster` must receive the active 3D camera.
 
 For selection and commands to work, configure the corresponding input actions
-(`select` and `command`), give selectable units the `units` group and a
-`SelectableComponent`, and put click targets in the `surface` or `entities`
-group. The demo's scene tree and project input map show these requirements in
-context.
+(`select` and `command`), give selectable units the `units` group, and add a
+`SelectableComponent` under the unit's `Components` node. Assign the component's
+`root_entity` property to the unit entity. Put click targets in the `surface` or
+`entities` group. The demo's scene tree and project input map show these
+requirements in context.
 
 Continue with the [core systems](./core/index.md), [entities](./entities/index.md),
 [components](./components/index.md), and [managers](./managers/index.md) references.

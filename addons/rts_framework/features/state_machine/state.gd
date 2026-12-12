@@ -1,7 +1,7 @@
 extends Node
 class_name State
 
-signal state_transitioned
+signal state_transitioned(state: State, new_state_name: String)
 
 func enter(data: StateData = null) -> void:
 	pass

@@ -11,12 +11,17 @@ The `BaseEntity` is the foundational class for all game entities, including unit
 
 ## **Methods**
 
-- `get_component(component_class: String) -> Node`: Returns a specific component attached to the entity by its class name. If the component is not found, it returns `null`.
+- `get_component(component_class: String) -> Node`: Finds a child of `Components`
+  whose node name matches `component_class` followed by `Component`, or returns
+  `null`.
+- `has_component(component_class: String) -> bool`: Reports whether
+  `get_component()` finds that component.
 
 ## **Properties**
 
 - `@export var team: int = 0`: The team to which the entity belongs.
 - `@export var is_active: bool = true`: Determines if the entity is active in the game.
+- `@export var sight_range: int = 2`: The entity's sight range value.
 
 ## **Events**
 
@@ -26,20 +31,8 @@ The `BaseEntity` is the foundational class for all game entities, including unit
 
 - **Components**: The entity is expected to have a `Components` node as its child, which contains reusable components like `SelectableComponent`, `DamageableComponent`, etc.
 
-## Code
+For example, `get_component("Queue")` finds a child node named
+`QueueComponent`; passing `"QueueComponent"` would look for a node named
+`QueueComponentComponent`.
 
-```gdscript
-extends Node3D
-class_name BaseEntity
-
-@export var team: int = 0
-@export var is_active: bool = true
-
-func get_component(component_class: String) -> Node:
-    if has_node("Components"):
-        var components = $Components.get_children()
-        for component in components:
-            if component.get_class() == component_class:
-                return component
-    return null
-```
+[BaseEntity source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/entities/base_entity.gd)

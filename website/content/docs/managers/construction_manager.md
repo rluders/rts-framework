@@ -2,7 +2,9 @@
 title: ConstructionManager
 ---
 
-The `ConstructionManager` is a centralized system for handling the construction of buildings and other structures. It supports both worker-driven construction (e.g., workers building structures) and automatic queue-driven construction (e.g., Command & Conquer style).
+The `ConstructionManager` processes queued `PackedScene` resources using its
+assigned `QueueComponent` and a production timer. It does not instantiate the
+scene automatically.
 
 ## **Class**
 
@@ -11,51 +13,32 @@ The `ConstructionManager` is a centralized system for handling the construction 
 
 ## **Methods**
 
-- `start_construction(building_scene: PackedScene, target_position: Vector3, worker: UnitEntity = null) -> void`: Initiates construction of a building at the specified position. If a `worker` is provided, the worker will build the structure; otherwise, construction is immediate.
-- `queue_construction(building: BuildingEntity, item: PackedScene) -> void`: Adds a construction item to a building’s `QueueComponent` for automatic production.
+- `request_construction(scene: PackedScene) -> void`: Adds a scene to the assigned
+  queue and starts the timer when the manager is idle.
+- `start_production() -> void`: Removes the next scene from the queue and starts
+  its timer when the queue is non-empty and the manager is idle.
+- `complete_construction() -> void`: Completes the current queue item and
+  continues with the next item when present.
 
 ## **Properties**
 
-- None. This system processes construction dynamically based on the parameters provided.
+- `@export var queue: QueueComponent`: Queue used by the manager.
+- `@export var production_time: float = 5.0`: Duration used for each item.
 
 ## **Events**
 
-- `construction_started(building_type: String, builder: BaseEntity)`: Emitted when construction begins, providing details about the building type and builder.
-- `construction_completed(building_instance: BaseEntity)`: Emitted when a building is successfully constructed.
+- `construction_started(scene: PackedScene)`: Emitted when an item begins processing.
+- `construction_completed(produced_entity: BaseEntity)`: Declared completion signal.
+- `construction_progress_updated(progress: float)`: Emitted with the current
+  progress value.
 
 ## **Dependencies**
 
-- **QueueComponent**: For queue-based construction (e.g., barracks building soldiers).
-- **Worker Units**: Optional, for worker-driven construction logic.
+- **QueueComponent**: Required and assigned through `queue`.
 
-## **Code**
+The current implementation emits the current `PackedScene` through
+`construction_completed` despite the signal's declared `BaseEntity` argument,
+and does not instantiate that scene. Treat completion payload handling as
+unfinished.
 
-```gdscript
-extends Node
-class_name ConstructionManager
-
-signal construction_started(building_type: String, builder: BaseEntity)
-signal construction_completed(building_instance: BaseEntity)
-
-func start_construction(building_scene: PackedScene, target_position: Vector3, worker: UnitEntity = null) -> void:
-    if worker:
-        var build_state = worker.state_machine.states.get("build")
-        if build_state:
-            build_state.set_construction(building_scene, target_position)
-            worker.state_machine.transition_to("build")
-        emit_signal("construction_started", building_scene.resource_path, worker)
-    else:
-        # Immediate construction
-        var building_instance = building_scene.instance()
-        building_instance.global_transform.origin = target_position
-        get_tree().current_scene.add_child(building_instance)
-        emit_signal("construction_started", building_scene.resource_path, null)
-        emit_signal("construction_completed", building_instance)
-
-func queue_construction(building: BuildingEntity, item: PackedScene) -> void:
-    var queue = building.get_component("QueueComponent")
-    if queue:
-        queue.add_to_queue(item)
-        queue.start_production()
-        emit_signal("construction_started", item.resource_path, building)
-```
+[ConstructionManager source](https://github.com/rluders/cohors/blob/main/addons/rts_framework/features/construction/construction_manager.gd)
