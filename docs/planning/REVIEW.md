@@ -4,6 +4,8 @@
 
 Scope: a review of the plan documents, checked against the current repository (`main` @ `b366628`). This is not the full audit that `PROMPT_CLAUDE.md` asks for. Godot was not run.
 
+> **Current audit pointer (2026-12-12):** this file remains the historical initial review and its snapshot at main @ b366628 is not current. The repository is now a monorepo with the framework addon, demo, and website workspaces. The current source-level audit, verified CI observations, and outstanding runtime checks are recorded in [plan/07-audit-checklist.md](plan/07-audit-checklist.md). The current repository layout is documented in [../STRUCTURE.md](../STRUCTURE.md). Do not use the historical inventory below as the current repository inventory.
+
 ## Verdict
 
 The direction is sound: measure first, keep Nodes for gameplay, use batch APIs, and grow step by step. The main weaknesses are a few unresolved facts about the engine and language, a roadmap order that migrates to C++ before the data model exists, and no plan for how selection, commands and vision work with units that are not Nodes.
