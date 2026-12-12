@@ -1,36 +1,41 @@
-# Cohors — AI Planning Package
+# Cohors — Planning and Engineering Documentation
 
-This package provides architectural context and instructions for a technical audit of the `rluders/cohors` repository.
+This directory contains internal architecture, audit, and execution material for the Cohors monorepo.
 
-## How to use
+## Repository workspaces
 
-1. Open the `cohors` repository in a coding agent (Claude Code, Codex, OpenCode, IBM Bob, or similar). Amaru Light is not a coding agent: it is a personal agentic workflow that claims a GitHub or Jira issue, runs one coding-agent session, runs the project checks, and opens and iterates a pull request until you merge it. It never merges.
-2. Open `docs/planning/PROMPT_CLAUDE.md` (the package lives in `docs/planning/`; the filename is historical, the prompt is agent-agnostic).
-3. Send its full contents as the initial instruction.
+Cohors is a monorepo with three product workspaces:
 
-**Important:** The first task is analysis and planning. Do not implement features, restructure code, or perform refactoring during this phase.
+- addons/rts_framework/: reusable Godot framework/extension, organized by core, entities, and feature modules.
+- demo/: runnable Godot consumer/demo project, scenes, scripts, assets, and materials.
+- website/: Next.js/Fumadocs customer-facing documentation website and localized content.
+
+The root project.godot currently hosts the addon and demo. The website is an independent Node workspace. Internal plans and contributor docs live under root docs/; published product documentation lives under website/content/docs/.
 
 ## Contents
 
-- `PROMPT_CLAUDE.md`: Main instructions for the audit agent.
-- `plan/01-product-vision.md`: Product vision and principles.
-- `plan/02-target-architecture.md`: Target architecture.
-- `plan/03-navigation-and-movement.md`: Navigation, flow fields, steering, and crowd movement.
-- `plan/04-native-core-and-simulation.md`: C++20, GDExtension, and large-scale simulation.
-- `plan/05-gameplay-and-developer-experience.md`: Gameplay systems and extensibility.
-- `plan/06-roadmap-and-milestones.md`: Preliminary roadmap and acceptance criteria.
-- `plan/07-audit-checklist.md`: Audit checklist for the existing codebase.
-- `plan/08-architecture-decisions.md`: Architectural decisions (ADR-001 to ADR-026).
-- `plan/09-language-tiers-and-extensibility.md`: Language tiers, editor workflow, modules, 2D/3D, multiplayer stance.
-- `plan/10-performance-budgets.md`: Reference workloads, metrics, and the budgets that decide tier migrations.
-- `plan/11-execution-plan.md`: Execution-plan index; links the detailed backlog in `execution/`.
-- `execution/`: Per-milestone, per-task execution plans. Each task is one GitHub issue and one pull request.
-- `REVIEW.md`: Initial review of the plan; its open questions are resolved in 08, 09, and 10.
+- PROMPT_CLAUDE.md: historical filename; agent-agnostic instructions for the audit/planning workflow.
+- plan/01-product-vision.md through plan/06-roadmap-and-milestones.md: product, architecture, and roadmap.
+- plan/07-audit-checklist.md: evidence-based repository audit checklist.
+- plan/08-architecture-decisions.md: ADR-001 to ADR-026.
+- plan/09-language-tiers-and-extensibility.md: GDScript/C#/C++ tiers, editor workflow, modules, and 2D/3D support.
+- plan/10-performance-budgets.md: workloads, metrics, and budgets for tier decisions.
+- plan/11-execution-plan.md: execution-plan index and current implementation gates.
+- execution/: per-milestone task definitions; each task maps to one GitHub issue and one pull request.
+- REVIEW.md: historical initial review of the planning package. Its recommendations were resolved in the ADRs; it is not the current repository audit.
+- ../STRUCTURE.md: current monorepo structure.
+- reports/: dated audit evidence and follow-up findings.
 
-## Project context
+## Audit and execution status
 
-Target repository: https://github.com/rluders/cohors
+The 2026-12-12 source-level audit snapshot is recorded in plan/07-audit-checklist.md. It distinguishes source inspection and GitHub configuration checks from runtime, performance, and platform checks that remain unverified. Do not mark a runtime/performance item complete without executable evidence.
 
-The goal is to evolve the project into a generic RTS framework for the Godot community, using a three-tier C++ / C# / GDScript architecture on Godot 4.8 .NET. The framework targets desktop (Windows, Linux, macOS) and consoles only; browser and mobile are out of scope. 2D and 3D are supported from day 0, and experimental simulations with thousands of units are the scale target. The 5,000–10,000+ unit target must be validated through representative benchmarks; it is not a performance guarantee.
+The execution backlog contains 71 tasks across M0, M0.5, and M1–M7. GitHub milestones and issues are published. Issue-body/source reconciliation and native GitHub dependency links remain governance follow-ups before autonomous task execution.
 
-Milestones are defined by deliverables, tests, and acceptance criteria, not by calendar estimates. The heavy kernels listed in ADR-026 are required C++ targets. For other systems, promote after an attributable budget miss and allow a cheaper tier when it meets the budgets in `plan/10`.
+## Product direction
+
+The target is a generic RTS framework for Godot using a three-tier architecture: GDScript for light/editor-facing logic, C# for medium-tier gameplay logic, and C++20/GDExtension for known high-cost kernels. The target engine is Godot 4.8 .NET, subject to the M0 toolchain validation gate.
+
+The framework targets desktop (Windows, Linux, macOS) and consoles; browser and mobile are out of scope. Both 2D and 3D are day-one requirements. Experimental simulations with thousands of units are a scale target, not a performance guarantee; 5k–10k behavior must be demonstrated through representative benchmarks.
+
+Milestones are deliverable-based, not calendar-based. Heavy kernels listed in ADR-026 remain required C++ targets. For other systems, tier changes require measured attribution against the approved budgets in plan/10.
