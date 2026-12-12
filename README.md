@@ -24,6 +24,16 @@
 > Check the [open issues](https://github.com/rluders/cohors/issues) for known limitations.
 > Use this framework for experimentation, learning, and fun—not as a fully polished or optimized product.
 
+## Repository layout
+
+Cohors is maintained as a monorepo with three workspaces:
+
+- **Framework:** the reusable Godot addon in [addons/rts_framework](addons/rts_framework).
+- **Demo:** the runnable consumer project and showcase content in [demo](demo).
+- **Website:** the Next.js/Fumadocs documentation site in [website](website), published at [rluders.github.io/cohors](https://rluders.github.io/cohors/).
+
+Internal engineering plans and contributor documentation live in [docs](docs); customer-facing documentation lives in [website/content/docs](website/content/docs). See [the repository structure guide](docs/STRUCTURE.md) for workspace boundaries and validation commands.
+
 ## Introduction
 
 **Cohors** is a modular, open-source Real-Time Strategy Framework for Godot 4. It is built for flexibility, using reusable components, a state system, and clear separation of responsibilities to support efficient game development.
