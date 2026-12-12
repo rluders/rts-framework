@@ -1,7 +1,7 @@
 extends Node
 class_name StateMachine
 
-signal state_changed
+signal state_changed(new_state_name: String)
 
 @export var initial_state : State
 

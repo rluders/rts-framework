@@ -1,6 +1,6 @@
-# Mission: Audit and Plan the Evolution of the RTS Framework
+# Mission: Audit and Plan the Evolution of Cohors
 
-You are working in the `rluders/rts-framework` repository.
+You are working in the `rluders/cohors` repository.
 
 Your task in this phase is to **deeply analyze the existing codebase and produce a technical evolution plan**, using the documents in `docs/planning/plan/` as the architectural context that has already been developed.
 
