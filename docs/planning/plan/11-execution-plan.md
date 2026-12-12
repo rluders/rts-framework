@@ -1,6 +1,6 @@
 # 11 — Execution, Migration, and Reimplementation Plan (Index)
 
-Status: **proposed** on 2026-12-11. This is the short index. The detailed, per-milestone backlog is in
+Status: **published backlog; awaiting implementation** (audit snapshot 2026-12-12). This is the short index. The detailed, per-milestone backlog is in
 [`../execution/`](../execution/README.md); that folder is the single source of truth for task IDs,
 scope, dependencies, and acceptance criteria.
 
@@ -8,7 +8,7 @@ This plan operationalizes `06-roadmap-and-milestones.md` under the decisions in
 `08-architecture-decisions.md` (ADR-001 to ADR-026), the tier rules in
 `09-language-tiers-and-extensibility.md`, and the budgets in `10-performance-budgets.md`.
 
-It is planning material only. It contains no code and does not change the addon.
+It is architecture and execution guidance; it does not itself implement the addon. Cohors is a monorepo containing the reusable framework addon in `addons/rts_framework/`, the runnable demo project in `demo/`, the Next.js/Fumadocs website in `website/`, and internal engineering material in `docs/`.
 
 ## The rule that governs every task
 
@@ -42,17 +42,13 @@ The full issue template, labels, contract catalog, event catalog, and Definition
 Total: **71 tasks**, each one pull request. Milestone numbering in this document and the execution
 folder supersedes the numbering in `06` (see the mapping below).
 
-## Current-state feature inventory
+## Current-state repository audit
 
-The repository is Godot 4.4 with no `.csproj`, no C#, no C++, no tests, and no benchmarks. CI exports
-Windows and Linux with `barichello/godot-ci:4.3`. The addon is 38 GDScript files, all 3D. The detailed
-inventory is in [`../execution/README.md`](../execution/README.md) and in the per-milestone files; it is
-not duplicated here.
+The repository is a monorepo with three workspaces: website, framework addon, and demo. The website has its own Node/Next.js workspace and GitHub Pages workflow. The root Godot project loads the addon and demo. The framework remains the legacy GDScript implementation under `addons/rts_framework/`.
 
-Structural reimplementation drivers: no stable entity identity (Node groups and `call_group`), no
-simulation/presentation split, per-unit navigation and vision nodes, no typed components, and no
-tests or benchmarks. The current combat path is partly broken (component-name mismatch, invalid range
-math), and vision processes revealing members of a scene-defined group, including Soldier3 in the demo.
+At the 2026-12-12 audit snapshot, the root project declares Godot 4.4, while the Godot export workflow uses Godot 4.3. The project contains a `[dotnet]` section but no C# project; no native C++/GDExtension/CMake scaffold, test suite, or benchmark suite exists yet. The website workflow has successfully completed typecheck/build/deployment; the Godot workflow has successfully completed its legacy export job, but this is not validation of the planned Godot 4.8 .NET toolchain.
+
+The current framework still has Node/group-based identity and dispatch, per-unit NavigationAgent3D movement, and per-unit vision node work. These are source-level observations and architectural motivations, not measured performance bottlenecks. The detailed evidence and outstanding runtime checks are recorded in [`07-audit-checklist.md`](07-audit-checklist.md).
 
 ## Sequencing
 
@@ -83,13 +79,12 @@ once their prerequisites are available.
 | M6 | M5 | ADR-012, ADR-016 |
 | M7 | M6 | ADR-013, ADR-022, ADR-023 |
 
-## Open decisions before execution
+## Open gates before implementation
 
-1. **Engine pin.** Confirm the Godot 4.8 .NET editor and export templates are available. The matching
-   `Godot.NET.Sdk` **4.8.0** is published on NuGet as of 2026-12-11. If the editor is not available,
-   stop and amend ADR-015 to the latest available 4.x .NET release before writing toolchain files.
-2. **Issue publication.** Create the GitHub milestones and issues from the per-milestone files. Every
-   issue is one PR and carries the labels defined in `../execution/README.md`.
+1. **Engine/toolchain gate:** M0-01 must validate the Godot 4.8 .NET editor, export templates, SDK, and native prerequisites. Current project/CI versions do not yet match the target.
+2. **CI gate:** add .NET build, headless import, tests, and required demo boots; keep website CI independent but include it for website changes and cross-workspace changes.
+3. **Execution governance gate:** reconcile GitHub issue bodies against canonical task details and create/verify native issue dependency links. Publication of milestones and 71 issues is complete.
+4. **Monorepo governance gate:** document workspace ownership, cross-workspace change rules, path-aware CI, and framework/website/demo versioning.
+5. **Baseline gate:** M0.5 records reproducible measurements and freezes approved budgets before performance claims or tier decisions.
 
-Milestone numbering is settled: M0 to M7 in this document and in `../execution/` are authoritative,
-and `06-roadmap-and-milestones.md` is retained as the grouped roadmap with the mapping above.
+Milestone numbering M0 to M7 (including M0.5) in this execution plan is authoritative. The earlier grouped roadmap remains as context and is mapped above.
