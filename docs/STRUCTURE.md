@@ -1,140 +1,87 @@
-# Cohors - Addon Structure
+# Cohors Repository Structure
 
-## Introduction
+Cohors is a monorepo with three product workspaces: the Godot framework/extension, a runnable demo project, and the documentation website. Root-level planning and contributor material applies across the repository.
 
-This document explains the structure of the Cohors addon, detailing how features, assets, and scripts are organized to maintain modularity, reusability, and scalability.
+## Top-level layout
 
-## Directory Structure
-
+```text
+cohors/
+├── addons/
+│   └── rts_framework/       # Reusable Godot addon / framework
+├── demo/                    # Runnable example game using the addon
+├── website/                 # Next.js + Fumadocs documentation website
+├── docs/                    # Internal docs, architecture, planning, tutorials
+├── .github/
+│   └── workflows/           # Godot export and website deployment workflows
+├── project.godot            # Root Godot project; includes addon and demo
+├── export_presets.cfg       # Current Windows and Linux export presets
+├── build/                   # Local/export output location (not source)
+├── AGENTS.md                # Repository-wide agent/contributor guidance
+└── README.md                # Monorepo entry point
 ```
+
+## Workspace responsibilities
+
+### Framework / extension — addons/rts_framework/
+
+The reusable Godot addon lives in the root Godot project. Its current feature-oriented organization is:
+
+```text
 addons/rts_framework/
-│── core/                 # Core systems and utilities
-│   ├── rts_controller.gd
-│   ├── raycaster.gd
-│   ├── signals.gd
-│   ├── config.gd
-│
-│── features/             # Organized by feature (Selection, Commands, Camera, etc.)
-│   ├── selection/
-│   │   ├── selection_manager.gd
-│   │   ├── selectable_component.gd
-│   │   ├── ui_selection_box.tscn
-│   │   ├── assets/      # Selection-specific assets
-│   │   │   ├── selection_shader.tres
-│   │   │   ├── selection_circle.png
-│   │   ├── tests/       # Unit tests related to selection
-│
-│   ├── commands/
-│   │   ├── command_manager.gd
-│   │   ├── commandable_component.gd
-│   │   ├── assets/
-│   │   │   ├── command_icons.png
-│   │   ├── tests/
-│
+├── core/                    # Base component/manager, controller, raycaster, signals
+├── entities/                # BaseEntity, UnitEntity, BuildingEntity, ResourceEntity
+├── features/
 │   ├── camera/
-│   │   ├── camera_controller.gd
-│   │   ├── camera_gimbal.tscn
-│   │   ├── assets/
-│   │   │   ├── camera_icon.png
-│   │   ├── tests/
-│
-│── entities/             # Base entities and their logic
-│   ├── base_entity.gd
-│   ├── unit_entity.gd
-│   ├── building_entity.gd
-│   ├── resource_entity.gd
-│   ├── assets/           # Assets shared among entities
-│   │   ├── entity_icons/
-│   │   │   ├── unit_icon.png
-│   │   │   ├── building_icon.png
-│   │   │   ├── resource_icon.png
-│   │   ├── shaders/
-│   │   │   ├── entity_highlight.tres
-│   │   │   ├── damage_effect.tres
-│   ├── tests/
-│
-│── ui/                   # UI components and assets
-│   ├── hud.tscn
-│   ├── hud.gd
-│   ├── command_panel.tscn
-│   ├── assets/
-│   │   ├── ui_font.tres
-│   │   ├── ui_background.png
-│   │   ├── cursor_icons/
-│   │   │   ├── move_cursor.png
-│   │   │   ├── attack_cursor.png
-│   ├── tests/
-│
-│── assets/               # Global assets (shaders, fonts, icons)
-│   ├── icons/
-│   │   ├── rts_framework_icon.png
-│   │   ├── selection_manager_icon.png
-│   │   ├── command_manager_icon.png
-│   ├── shaders/
-│   │   ├── outline_shader.tres
-│   │   ├── water_shader.tres
-│   ├── fonts/
-│   │   ├── sci_fi_font.tres
-│   │   ├── medieval_font.tres
-│
-│── debug/                # Debugging tools and overlays
-│   ├── debug_overlay.gd
-│   ├── debug_ui.tscn
-│   ├── assets/
-│   │   ├── debug_icons.png
-│   ├── tests/
-│
-│── README.md
-│── plugin.cfg
-│── rts_framework_plugin.gd
+│   ├── combat/
+│   ├── command/
+│   ├── construction/
+│   ├── resource/
+│   ├── selection/
+│   ├── state_machine/
+│   └── vision/
+├── plugin.cfg
+└── plugin.gd
 ```
 
-## Explanation
+Keep reusable framework behavior here. Do not put demo-specific gameplay or website code in the addon. The accepted target architecture extends the feature-oriented layout; see planning/plan/08-architecture-decisions.md (ADR-024) for planned C# and native locations.
 
-### Core Systems (`core/`)
+### Demo project — demo/
 
-Contains essential global systems like:
+The demo is part of the root Godot project and demonstrates how a game consumes the addon. Current content includes game.tscn, scenes/entities for buildings and units, scripts for demo controllers, and demo-owned assets/materials. Keep showcase/game-specific behavior, maps, and sample assets here rather than in the reusable addon. The execution plan adds separate 2D and scale/stress demos as milestone deliverables.
 
-- **RTSController**: The main orchestrator handling communication between components.
-- **Raycaster**: A global singleton to detect objects under the cursor.
-- **Signals**: A global singleton managing event-based communication.
+### Documentation website — website/
 
-### Features (`features/`)
+The customer-facing documentation site is a separate Node workspace:
 
-Each feature has its own folder with:
+- Next.js application and routes under app/.
+- Shared UI under components/.
+- Published documentation under content/docs/.
+- Source and i18n helpers under lib/.
+- Static assets under public/.
+- package.json and package-lock.json define the Node workspace.
 
-- **Scripts** (`.gd` files) handling the feature logic.
-- **Assets** (`assets/` subfolder) containing feature-specific resources (textures, shaders, etc.).
-- **Tests** (`tests/` subfolder) containing unit tests for the feature.
+Run website commands from website/ (npm ci, npm run typecheck, npm run build). GitHub Pages deployment is defined in .github/workflows/website-pages.yml.
 
-### Entities (`entities/`)
+### Internal documentation and planning — docs/
 
-Contains base entities such as:
+Root docs/ is for contributor/developer material: architecture notes, tutorials, repository structure, ADRs, audit checklists, and execution plans. It is not the website's published content source; published docs belong in website/content/docs/.
 
-- **UnitEntity**: Units like soldiers or tanks.
-- **BuildingEntity**: Structures like barracks or factories.
-- **ResourceEntity**: Collectable resources.
+## Build and validation boundaries
 
-> Shared assets like entity icons and shaders are included in an `assets/` subfolder.
+| Change area | Primary validation |
+|---|---|
+| website/** | Node install, typecheck, static build, Pages deployment |
+| addons/rts_framework/** | Godot editor import, addon/API tests, framework compatibility checks |
+| demo/** | Godot import, scene boot, integration/regression tests |
+| project.godot, root config, shared docs/workflows | Relevant Godot + website checks based on affected paths |
+| Future dotnet/** / native/** | Pinned Godot .NET build, .NET tests, CMake/godot-cpp build, native tests and equivalence tests |
 
-### UI (`ui/`)
+The current repository has website and legacy Godot export workflows. The planned Godot 4.8 .NET, test, native, and demo-boot gates are not yet implemented; see planning/plan/07-audit-checklist.md and M0.
 
-- UI components like the HUD, Command Panel, and cursor icons.
-- UI-specific assets (e.g., UI textures and fonts).
+## Monorepo change guidelines
 
-### Global Assets (`assets/`)
-
-Resources shared across the entire framework:
-
-- Icons for custom nodes in the editor.
-- Shaders for visual effects (e.g., outlines, water effects).
-- Fonts for UI and in-game text.
-
-### Debugging (`debug/`)
-
-- Debugging tools, overlays, and development utilities.
-- Includes visual debugging assets.
-
-### Plugin Configuration (`plugin.cfg` and `plugin.gd`)
-
-Defines the addon for Godot’s plugin system.
+- Keep the framework reusable and demo code illustrative.
+- Keep published documentation in the website workspace and internal engineering plans in root docs/.
+- For cross-workspace behavior changes, update the framework, demo proof, and published docs as appropriate.
+- Prefer path-aware CI, but never skip a required workspace check when a shared root file or public contract changes.
+- Do not commit generated Godot imports, local caches, build outputs, or website build output unless explicitly required.
